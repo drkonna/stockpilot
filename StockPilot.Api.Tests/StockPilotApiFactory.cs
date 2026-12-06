@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using StockPilot.Api.Data;
 using Microsoft.Extensions.Hosting;
 using StockPilot.Api.Models;
+using StockPilot.Api.Services.LowStock;
 
 namespace StockPilot.Api.Tests;
 
@@ -57,7 +58,16 @@ public class StockPilotApiFactory : WebApplicationFactory<Program>
             // instance (e.g. via Testcontainers), which is a topic for later.
             services.AddDbContext<AppDbContext>(options =>
                 options.UseInMemoryDatabase(_dbName));
+
+            var monitor = services.SingleOrDefault(d =>
+                d.ServiceType == typeof(IHostedService) && d.ImplementationType == typeof(LowStockMonitor));
+            if (monitor is not null)
+            {
+                services.Remove(monitor);
+            }
         });
+
+        
     }
 
     protected override IHost CreateHost(IHostBuilder builder)

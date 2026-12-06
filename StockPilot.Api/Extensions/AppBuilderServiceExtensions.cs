@@ -11,6 +11,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using StockPilot.Api.Services.Import;
 using StockPilot.Api.Helpers;
+using StockPilot.Api.Services.LowStock;
 
 public static class AppBuilderServiceExtensions
 {
@@ -104,4 +105,21 @@ public static class AppBuilderServiceExtensions
             .ValidateOnStart();
         return services;
     }
+
+        public static IServiceCollection AddLowStockMonitoring(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<LowStockOptions>()
+            .Bind(configuration.GetSection(LowStockOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddScoped<LowStockScanner>();
+        // Only registered where the setting says so (e.g. it can be switched off without a code change).
+        if (configuration.GetValue("LowStock:Enabled", true))
+        {
+            services.AddHostedService<LowStockMonitor>();
+        }
+        return services;
+    }
+
+    
 }
