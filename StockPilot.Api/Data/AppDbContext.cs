@@ -24,6 +24,7 @@ public class AppDbContext : DbContext
     public DbSet<ProductStock> ProductStocks => Set<ProductStock>();
 
     public DbSet<ImportBatch> ImportBatches => Set<ImportBatch>();
+    public DbSet<LowStockAlert> LowStockAlerts => Set<LowStockAlert>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Product>()
@@ -122,7 +123,27 @@ public class AppDbContext : DbContext
                 .HasIndex(p => p.Sku, "IX_Products_Sku_trgm")
                 .HasMethod("gin")
                 .HasOperators("gin_trgm_ops");
-                }
+
+            modelBuilder.Entity<LowStockAlert>(alert =>
+            {
+                alert.HasOne(a => a.Product)
+                    .WithMany()
+                    .HasForeignKey(a => a.ProductId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                alert.HasOne(a => a.Store)
+                    .WithMany()
+                    .HasForeignKey(a => a.StoreId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                // At most ONE open alert per (product, store). A partial unique index: closed alerts are not counted.
+                alert.HasIndex(a => new { a.ProductId, a.StoreId })
+                    .IsUnique()
+                    .HasFilter("\"ResolvedAt\" IS NULL");
+            });
+        }
+
+            
 
 
 }

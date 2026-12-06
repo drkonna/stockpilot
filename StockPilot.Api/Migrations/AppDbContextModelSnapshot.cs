@@ -83,6 +83,43 @@ namespace StockPilot.Api.Migrations
                     b.ToTable("ImportBatches");
                 });
 
+            modelBuilder.Entity("StockPilot.Api.Models.LowStockAlert", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("QuantityAtDetection")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReorderLevelAtDetection")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("StoreId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StoreId");
+
+                    b.HasIndex("ProductId", "StoreId")
+                        .IsUnique()
+                        .HasFilter("\"ResolvedAt\" IS NULL");
+
+                    b.ToTable("LowStockAlerts");
+                });
+
             modelBuilder.Entity("StockPilot.Api.Models.Product", b =>
                 {
                     b.Property<int>("Id")
@@ -295,6 +332,25 @@ namespace StockPilot.Api.Migrations
                     b.Navigation("Store");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("StockPilot.Api.Models.LowStockAlert", b =>
+                {
+                    b.HasOne("StockPilot.Api.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("StockPilot.Api.Models.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Store");
                 });
 
             modelBuilder.Entity("StockPilot.Api.Models.Product", b =>
