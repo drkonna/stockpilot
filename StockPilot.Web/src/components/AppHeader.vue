@@ -2,6 +2,7 @@
 import { RouterLink, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import { useAuthStore } from '@/stores/auth'
+import AlertBell from '@/components/AlertBell.vue'
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -19,7 +20,10 @@ function handleLogout() {
       <RouterLink :to="{ name: 'stores' }">Καταστήματα</RouterLink>
       <RouterLink :to="{ name: 'low-stock' }">Χαμηλό απόθεμα</RouterLink>
     </nav>
-    <Button label="Αποσύνδεση" severity="secondary" @click="handleLogout" />
+    <div class="actions">
+      <AlertBell />
+      <Button label="Αποσύνδεση" severity="secondary" @click="handleLogout" />
+    </div>
   </header>
 </template>
 
@@ -42,5 +46,10 @@ function handleLogout() {
 }
 .nav a.router-link-active {
   color: var(--p-primary-color);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 </style>
