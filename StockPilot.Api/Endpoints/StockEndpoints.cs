@@ -4,7 +4,7 @@ using StockPilot.Api.Dtos;
 using StockPilot.Api.Models;
 using static StockPilot.Api.Helpers.ValidationHelper;
 using System.Security.Claims;
-using System.IdentityModel.Tokens.Jwt;
+using StockPilot.Api.Helpers;
 
 namespace StockPilot.Api.Endpoints;
 
@@ -94,30 +94,17 @@ public static class StockEndpoints
 
         app.MapGet("/stock/low", async (AppDbContext db, ClaimsPrincipal user, int? storeId) =>
         {
-            // Ο Admin βλέπει όλα τα καταστήματα (ή φιλτράρει με ?storeId=).
-            // Ο απλός χρήστης βλέπει ΜΟΝΟ το δικό του κατάστημα, όποιο storeId κι αν στείλει.
-            var scopeStoreId = storeId;
-            if (!user.IsInRole("Admin"))
-            {
-                var idClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value
-                            ?? user.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-                if (!int.TryParse(idClaim, out var userId))
-                    return Results.Unauthorized();
-
-                scopeStoreId = await db.Users
-                    .Where(u => u.Id == userId)
-                    .Select(u => u.StoreId)
-                    .FirstOrDefaultAsync();
-
-                if (scopeStoreId is null)
-                    return Results.Ok(Array.Empty<LowStockDto>());
-            }
+            var scope = await StoreScopeHelper.ResolveAsync(user, db, storeId);
+            if (scope.IsUnauthorized) return Results.Unauthorized();
+            if (scope.HasNoStore) return Results.Ok(Array.Empty<LowStockDto>());
 
             var query = db.ProductStocks.AsNoTracking()
                 .Where(ps => ps.ReorderLevel != null && ps.Quantity <= ps.ReorderLevel);
 
-            if (scopeStoreId is not null)
-                query = query.Where(ps => ps.StoreId == scopeStoreId);
+            if (scope.StoreId is int scopedStoreId)
+                query = query.Where(ps => ps.StoreId == scopedStoreId);
+
+            
 
             var items = await query
                 .OrderBy(ps => ps.Quantity - ps.ReorderLevel)   // πρώτα τα πιο κρίσιμα

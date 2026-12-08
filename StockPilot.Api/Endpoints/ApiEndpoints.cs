@@ -12,6 +12,7 @@ public static class ApiEndpoints
         app.MapCategoryEndpoints();
         app.MapSupplierEndpoints();
         app.MapProductFamilyEndpoints();
+        app.MapAlertEndpoints();
         return app;
     }
 }
