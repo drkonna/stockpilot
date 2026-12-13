@@ -39,8 +39,11 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const authStore = useAuthStore()
+
+  // On the first navigation this does the silent refresh; later it returns at once.
+  await authStore.initialize()
 
   if (to.meta.requiresAuth && !authStore.token) {
     return { name: 'login' }

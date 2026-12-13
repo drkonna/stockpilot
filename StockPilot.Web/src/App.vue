@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Toast from 'primevue/toast'
 import ConfirmDialog from 'primevue/confirmdialog'
+import ProgressSpinner from 'primevue/progressspinner'
 import AppHeader from '@/components/AppHeader.vue'
 import { useAuthStore } from '@/stores/auth'
 
@@ -10,6 +11,19 @@ const authStore = useAuthStore()
 <template>
   <Toast />
   <ConfirmDialog />
-  <AppHeader v-if="authStore.token" />
-  <RouterView />
+  <div v-if="!authStore.isReady" class="boot">
+    <ProgressSpinner />
+  </div>
+  <template v-else>
+    <AppHeader v-if="authStore.token" />
+    <RouterView />
+  </template>
 </template>
+
+<style scoped>
+.boot {
+  display: flex;
+  justify-content: center;
+  padding: 4rem;
+}
+</style>

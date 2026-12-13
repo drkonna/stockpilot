@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { createPinia } from 'pinia'
+import { createPinia, setActivePinia } from 'pinia'
 import PrimeVue from 'primevue/config'
 import ToastService from 'primevue/toastservice'
 import InputNumber from 'primevue/inputnumber'
@@ -8,6 +8,7 @@ import Button from 'primevue/button'
 import ProductStockDialog from '../ProductStockDialog.vue'
 import api from '@/services/api'
 import type { Product, ProductStock, StoreStock } from '@/stores/products'
+import { useAuthStore } from '@/stores/auth'
 
 // The real axios instance is replaced: no network, and we can inspect what the component sends.
 vi.mock('@/services/api', () => ({ default: { get: vi.fn(), put: vi.fn() } }))
@@ -34,16 +35,24 @@ function storeStock(overrides: Partial<StoreStock> = {}): StoreStock {
 }
 
 function productStock(store: StoreStock): ProductStock {
-  return { productId: 1, productName: 'Coffee', sku: 'C-1', totalQuantity: store.quantity, stores: [store] }
+  return {
+    productId: 1,
+    productName: 'Coffee',
+    sku: 'C-1',
+    totalQuantity: store.quantity,
+    stores: [store],
+  }
 }
 
 async function openDialog(store: StoreStock, role = 'Admin') {
-  localStorage.setItem('token', fakeToken(role))
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  useAuthStore().token = fakeToken(role)
   vi.mocked(api.get).mockResolvedValue({ data: productStock(store) } as never)
 
   const wrapper = mount(ProductStockDialog, {
     props: { visible: false, product: { id: 1, name: 'Coffee' } as Product },
-    global: { plugins: [createPinia(), PrimeVue, ToastService], stubs: { Dialog: DialogStub } },
+    global: { plugins: [pinia, PrimeVue, ToastService], stubs: { Dialog: DialogStub } },
   })
   // The component loads the stock when it becomes visible, so open it the same way.
   await wrapper.setProps({ visible: true })
@@ -62,7 +71,9 @@ describe('ProductStockDialog as Admin', () => {
 
   it('keeps the existing reorder level when only the quantity is changed', async () => {
     const wrapper = await openDialog(storeStock({ quantity: 5, reorderLevel: 10 }))
-    vi.mocked(api.put).mockResolvedValue({ data: storeStock({ quantity: 7, reorderLevel: 10 }) } as never)
+    vi.mocked(api.put).mockResolvedValue({
+      data: storeStock({ quantity: 7, reorderLevel: 10 }),
+    } as never)
 
     // PrimeVue's InputNumber is driven through its v-model event: we test OUR logic, not PrimeVue's typing.
     const [quantityInput] = wrapper.findAllComponents(InputNumber)
@@ -76,7 +87,9 @@ describe('ProductStockDialog as Admin', () => {
 
   it('sends null when the reorder level is cleared', async () => {
     const wrapper = await openDialog(storeStock({ quantity: 5, reorderLevel: 10 }))
-    vi.mocked(api.put).mockResolvedValue({ data: storeStock({ reorderLevel: null, isLow: false }) } as never)
+    vi.mocked(api.put).mockResolvedValue({
+      data: storeStock({ reorderLevel: null, isLow: false }),
+    } as never)
 
     const [, levelInput] = wrapper.findAllComponents(InputNumber)
     levelInput!.vm.$emit('update:modelValue', null)
