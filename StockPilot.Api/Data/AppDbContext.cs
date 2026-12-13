@@ -25,6 +25,7 @@ public class AppDbContext : DbContext
 
     public DbSet<ImportBatch> ImportBatches => Set<ImportBatch>();
     public DbSet<LowStockAlert> LowStockAlerts => Set<LowStockAlert>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Product>()
@@ -140,6 +141,22 @@ public class AppDbContext : DbContext
                 alert.HasIndex(a => new { a.ProductId, a.StoreId })
                     .IsUnique()
                     .HasFilter("\"ResolvedAt\" IS NULL");
+            });
+
+            modelBuilder.Entity<RefreshToken>(token =>
+            {
+                token.HasOne(t => t.User)
+                    .WithMany()
+                    .HasForeignKey(t => t.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                token.Property(t => t.TokenHash).HasMaxLength(64);   // hex of a SHA-256 hash
+
+                // Lookup on every refresh, and a token must be unique.
+                token.HasIndex(t => t.TokenHash).IsUnique();
+
+                // Revoking a whole family touches all its rows.
+                token.HasIndex(t => t.FamilyId);
             });
         }
 

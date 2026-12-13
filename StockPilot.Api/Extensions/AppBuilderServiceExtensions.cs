@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Authorization;
 using StockPilot.Api.Services.Import;
 using StockPilot.Api.Helpers;
 using StockPilot.Api.Services.LowStock;
-
+using StockPilot.Api.Services.Auth;
 public static class AppBuilderServiceExtensions
 {
     public const string CorsPolicyName = "AllowVueDev";
@@ -54,7 +54,9 @@ public static class AppBuilderServiceExtensions
                     ValidIssuer = configuration["Jwt:Issuer"],
                     ValidAudience = configuration["Jwt:Audience"],
                     IssuerSigningKey = new SymmetricSecurityKey(
-                        Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!))
+                        Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!)),
+                    // The default tolerance is 5 minutes, which would make our 5-minute tokens live for about 10.
+                    ClockSkew = TimeSpan.FromSeconds(30)
                 };
             });
 
@@ -120,6 +122,16 @@ public static class AppBuilderServiceExtensions
         }
         return services;
     }
+        public static IServiceCollection AddRefreshTokens(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<AuthOptions>()
+            .Bind(configuration.GetSection(AuthOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
+        // Scoped, not singleton: it depends on AppDbContext, which lives for one request.
+        services.AddScoped<IRefreshTokenService, RefreshTokenService>();
+        return services;
+    }
     
 }

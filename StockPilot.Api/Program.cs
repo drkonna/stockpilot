@@ -19,6 +19,7 @@ builder.Services.AddAppCors(builder.Configuration);
 builder.Services.AddProductImport(builder.Configuration);
 builder.Services.AddPaging(builder.Configuration);
 builder.Services.AddLowStockMonitoring(builder.Configuration);
+builder.Services.AddRefreshTokens(builder.Configuration);
 
 var app = builder.Build();
 app.UseRenderForwardedHeaders();

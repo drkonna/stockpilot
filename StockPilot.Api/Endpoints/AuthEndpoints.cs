@@ -1,10 +1,14 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 using StockPilot.Api.Data;
 using StockPilot.Api.Dtos;
+using StockPilot.Api.Helpers;
 using StockPilot.Api.Models;
 using StockPilot.Api.Services;
-using static StockPilot.Api.Helpers.ValidationHelper;
+using StockPilot.Api.Services.Auth;
+using  static StockPilot.Api.Helpers.RefreshCookieHelper;
+using  static StockPilot.Api.Helpers.ValidationHelper;
 
 using System.Diagnostics;
 
@@ -45,7 +49,14 @@ public static class AuthEndpoints
         })
         .WithName("Register");
 
-        group.MapPost("/login", async (LoginDto dto, AppDbContext db, ITokenService tokenService, ILogger<Program> logger) =>
+        group.MapPost("/login", async (
+            LoginDto dto,
+            AppDbContext db,
+            ITokenService tokenService,
+            IRefreshTokenService refreshTokens,
+            IOptions<AuthOptions> authOptions,
+            HttpResponse response,
+            ILogger<Program> logger) =>
         {
             if (!TryValidate(dto, out var errors))
                 return Results.ValidationProblem(errors);
@@ -59,10 +70,59 @@ public static class AuthEndpoints
             }
 
             logger.LogInformation("Επιτυχές login για {Email}", user.Email);
-            var token = tokenService.GenerateToken(user);
-            return Results.Ok(new { token });
+
+            // Short-lived access token in the body, long-lived refresh token only in the HttpOnly cookie.
+            var refresh = await refreshTokens.IssueAsync(user);
+            RefreshCookieHelper.Set(response, authOptions.Value, refresh);
+            return Results.Ok(new { token = tokenService.GenerateToken(user) });
         })
             .WithName("Login");
+
+        group.MapPost("/refresh", async (
+            HttpRequest request,
+            HttpResponse response,
+            ITokenService tokenService,
+            IRefreshTokenService refreshTokens,
+            IOptions<AuthOptions> authOptions) =>
+        {
+            var options = authOptions.Value;
+            var rawToken = request.Cookies[options.RefreshCookieName];
+            if (string.IsNullOrEmpty(rawToken))
+                return Results.Unauthorized();
+
+            var result = await refreshTokens.RotateAsync(rawToken);
+            if (result.Status == RefreshStatus.Invalid)
+            {
+                // Drop the dead cookie so the browser stops sending it.
+                RefreshCookieHelper.Clear(response, options);
+                return Results.Unauthorized();
+            }
+
+            // Rotated: hand over the new refresh token.
+            // GraceReplay: the other tab already received it, and the browser's cookie jar is shared.
+            if (result.NewToken is not null)
+                RefreshCookieHelper.Set(response, options, result.NewToken);
+
+            return Results.Ok(new { token = tokenService.GenerateToken(result.User!) });
+        })
+            .WithName("Refresh");
+
+        group.MapPost("/logout", async (
+            HttpRequest request,
+            HttpResponse response,
+            IRefreshTokenService refreshTokens,
+            IOptions<AuthOptions> authOptions) =>
+        {
+            var options = authOptions.Value;
+            var rawToken = request.Cookies[options.RefreshCookieName];
+            if (!string.IsNullOrEmpty(rawToken))
+                await refreshTokens.RevokeAsync(rawToken);
+
+            RefreshCookieHelper.Clear(response, options);
+            return Results.NoContent();
+        })
+            .WithName("Logout");
+
         return app;
     }
 }
