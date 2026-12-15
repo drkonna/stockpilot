@@ -20,4 +20,7 @@ public class LowStockAlert
 
     // null = the alert is still open
     public DateTime? ResolvedAt { get; set; }
+
+    // null = no email about this alert has gone out yet; the next scan will try again.
+    public DateTime? NotifiedAt { get; set; }
 }
