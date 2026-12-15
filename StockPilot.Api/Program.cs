@@ -18,6 +18,7 @@ builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddAppCors(builder.Configuration);
 builder.Services.AddProductImport(builder.Configuration);
 builder.Services.AddPaging(builder.Configuration);
+builder.Services.AddEmail(builder.Configuration);
 builder.Services.AddLowStockMonitoring(builder.Configuration);
 builder.Services.AddRefreshTokens(builder.Configuration);
 

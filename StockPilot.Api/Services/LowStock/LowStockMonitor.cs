@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using StockPilot.Api.Services.Email;
 
 namespace StockPilot.Api.Services.LowStock;
 
@@ -6,6 +7,7 @@ namespace StockPilot.Api.Services.LowStock;
 public class LowStockMonitor(
     IServiceScopeFactory scopeFactory,
     IOptions<LowStockOptions> options,
+    IOptions<EmailOptions> emailOptions,
     ILogger<LowStockMonitor> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -13,6 +15,15 @@ public class LowStockMonitor(
         var interval = TimeSpan.FromSeconds(options.Value.ScanIntervalSeconds);
         using var timer = new PeriodicTimer(interval);
         logger.LogInformation("Low-stock monitor started; scanning every {Seconds} s.", interval.TotalSeconds);
+
+        // Logged once, at startup: a reminder every 5 minutes would only bury the other logs.
+        if (!emailOptions.Value.IsEnabled)
+        {
+            logger.LogWarning(
+                "Low-stock email notifications are DISABLED: Email:Provider is {Provider} but Email:ApiKey is empty. " +
+                "Alerts are still tracked and will be emailed after the key is set and the app restarts.",
+                emailOptions.Value.Provider);
+        }
 
         try
         {
@@ -45,6 +56,16 @@ public class LowStockMonitor(
             {
                 logger.LogInformation("Low-stock scan: {Opened} alert(s) opened, {Resolved} resolved.",
                     result.Opened, result.Resolved);
+            }
+
+            // Runs on every tick, not only when alerts opened: that is how a failed email gets retried.
+            var notifier = scope.ServiceProvider.GetRequiredService<LowStockNotifier>();
+            var notified = await notifier.NotifyAsync(ct);
+
+            if (notified.EmailsSent > 0 || notified.EmailsFailed > 0)
+            {
+                logger.LogInformation("Low-stock emails: {Sent} sent, {Failed} failed, {Alerts} alert(s) marked as notified.",
+                    notified.EmailsSent, notified.EmailsFailed, notified.AlertsNotified);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

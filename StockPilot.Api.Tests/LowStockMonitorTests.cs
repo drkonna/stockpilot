@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using StockPilot.Api.Data;
 using StockPilot.Api.Models;
+using StockPilot.Api.Services.Email;
 using StockPilot.Api.Services.LowStock;
 
 namespace StockPilot.Api.Tests;
@@ -17,6 +18,10 @@ public class LowStockMonitorTests
         var services = new ServiceCollection();
         services.AddDbContext<AppDbContext>(o => o.UseInMemoryDatabase(dbName));
         services.AddScoped<LowStockScanner>();
+        services.AddScoped<LowStockNotifier>();
+        services.AddSingleton<IEmailSender, LogEmailSender>();
+        services.AddLogging();
+        services.AddOptions<EmailOptions>();
         await using var provider = services.BuildServiceProvider();
 
         using (var scope = provider.CreateScope())
@@ -36,6 +41,7 @@ public class LowStockMonitorTests
         var monitor = new LowStockMonitor(
             provider.GetRequiredService<IServiceScopeFactory>(),
             Options.Create(new LowStockOptions { ScanIntervalSeconds = 3600 }),
+            Options.Create(new EmailOptions()),
             NullLogger<LowStockMonitor>.Instance);
 
         await monitor.StartAsync(CancellationToken.None);

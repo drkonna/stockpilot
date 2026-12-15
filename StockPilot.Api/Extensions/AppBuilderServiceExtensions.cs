@@ -13,6 +13,7 @@ using StockPilot.Api.Services.Import;
 using StockPilot.Api.Helpers;
 using StockPilot.Api.Services.LowStock;
 using StockPilot.Api.Services.Auth;
+using StockPilot.Api.Services.Email;
 public static class AppBuilderServiceExtensions
 {
     public const string CorsPolicyName = "AllowVueDev";
@@ -115,6 +116,7 @@ public static class AppBuilderServiceExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.AddScoped<LowStockScanner>();
+        services.AddScoped<LowStockNotifier>();
         // Only registered where the setting says so (e.g. it can be switched off without a code change).
         if (configuration.GetValue("LowStock:Enabled", true))
         {
@@ -131,6 +133,35 @@ public static class AppBuilderServiceExtensions
 
         // Scoped, not singleton: it depends on AppDbContext, which lives for one request.
         services.AddScoped<IRefreshTokenService, RefreshTokenService>();
+        return services;
+    }
+
+    public static IServiceCollection AddEmail(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<EmailOptions>()
+            .Bind(configuration.GetSection(EmailOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        // The setting picks the implementation; everything else only asks for IEmailSender.
+        // A missing ApiKey does NOT stop the app: EmailOptions.IsEnabled is false, so the notifier
+        // sends nothing, and the log-only sender below just keeps the DI graph complete.
+        var provider = configuration.GetValue("Email:Provider", EmailProvider.Log);
+        var hasApiKey = !string.IsNullOrWhiteSpace(configuration["Email:ApiKey"]);
+        if (provider == EmailProvider.Resend && hasApiKey)
+        {
+            // A "typed client": IHttpClientFactory creates the HttpClient and reuses its connections,
+            // so we avoid both socket exhaustion (new HttpClient every time) and stale DNS (one forever).
+            services.AddHttpClient<IEmailSender, ResendEmailSender>(client =>
+            {
+                client.BaseAddress = new Uri("https://api.resend.com/");
+                client.Timeout = TimeSpan.FromSeconds(15);
+            });
+        }
+        else
+        {
+            services.AddSingleton<IEmailSender, LogEmailSender>();
+        }
         return services;
     }
     
