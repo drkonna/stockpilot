@@ -133,6 +133,17 @@ public static class AppBuilderServiceExtensions
 
         // Scoped, not singleton: it depends on AppDbContext, which lives for one request.
         services.AddScoped<IRefreshTokenService, RefreshTokenService>();
+
+        services.AddOptions<RefreshTokenPurgeOptions>()
+            .Bind(configuration.GetSection(RefreshTokenPurgeOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddScoped<RefreshTokenPurger>();
+        // Like the low-stock monitor: the timer can be switched off without a code change.
+        if (configuration.GetValue("RefreshTokenPurge:Enabled", true))
+        {
+            services.AddHostedService<RefreshTokenPurgeService>();
+        }
         return services;
     }
 

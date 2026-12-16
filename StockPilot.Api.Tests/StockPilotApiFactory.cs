@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using StockPilot.Api.Data;
 using Microsoft.Extensions.Hosting;
 using StockPilot.Api.Models;
+using StockPilot.Api.Services.Auth;
 using StockPilot.Api.Services.LowStock;
 
 namespace StockPilot.Api.Tests;
@@ -59,11 +60,15 @@ public class StockPilotApiFactory : WebApplicationFactory<Program>
             services.AddDbContext<AppDbContext>(options =>
                 options.UseInMemoryDatabase(_dbName));
 
-            var monitor = services.SingleOrDefault(d =>
-                d.ServiceType == typeof(IHostedService) && d.ImplementationType == typeof(LowStockMonitor));
-            if (monitor is not null)
+            // Background jobs would run against the test database on their own timing and make tests flaky.
+            // Their logic is tested directly (LowStockScannerTests, RefreshTokenPurgerTests).
+            var backgroundJobs = services.Where(d =>
+                d.ServiceType == typeof(IHostedService) &&
+                (d.ImplementationType == typeof(LowStockMonitor) || d.ImplementationType == typeof(RefreshTokenPurgeService)))
+                .ToList();
+            foreach (var job in backgroundJobs)
             {
-                services.Remove(monitor);
+                services.Remove(job);
             }
         });
 
