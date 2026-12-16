@@ -9,7 +9,9 @@ export function getApiErrorMessage(error: unknown, fallback = 'Κάτι πήγε
 
     // Validation errors (ValidationProblem): { errors: { Name: ["..."], ... } }
     if (data?.errors) {
-      return Object.values(data.errors as Record<string, string[]>).flat().join(' ')
+      return Object.values(data.errors as Record<string, string[]>)
+        .flat()
+        .join(' ')
     }
 
     if (error.response?.status === 403) {

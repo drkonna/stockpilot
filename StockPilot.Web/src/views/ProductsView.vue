@@ -5,7 +5,7 @@ import { useProductsStore, type Product } from '@/stores/products'
 import { useLookupsStore } from '@/stores/lookups'
 import { useRouter } from 'vue-router'
 import { useConfirm } from 'primevue/useconfirm'
-import DataTable, { type DataTablePageEvent, type DataTableSortEvent }  from 'primevue/datatable'
+import DataTable, { type DataTablePageEvent, type DataTableSortEvent } from 'primevue/datatable'
 import Column from 'primevue/column'
 import InputText from 'primevue/inputtext'
 import InputNumber from 'primevue/inputnumber'
@@ -143,11 +143,27 @@ onMounted(() => {
     </div>
 
     <div class="filters">
-      <InputText v-model="filters.search" placeholder="Αναζήτηση (όνομα/SKU)" @keyup.enter="applyFilters" />
+      <InputText
+        v-model="filters.search"
+        placeholder="Αναζήτηση (όνομα/SKU)"
+        @keyup.enter="applyFilters"
+      />
       <InputNumber v-model="filters.minQuantity" placeholder="Ελάχ. απόθεμα" />
       <InputNumber v-model="filters.maxQuantity" placeholder="Μέγ. απόθεμα" />
-      <InputNumber v-model="filters.minPrice" placeholder="Ελάχ. τιμή" mode="currency" currency="EUR" locale="el-GR" />
-      <InputNumber v-model="filters.maxPrice" placeholder="Μέγ. τιμή" mode="currency" currency="EUR" locale="el-GR" />
+      <InputNumber
+        v-model="filters.minPrice"
+        placeholder="Ελάχ. τιμή"
+        mode="currency"
+        currency="EUR"
+        locale="el-GR"
+      />
+      <InputNumber
+        v-model="filters.maxPrice"
+        placeholder="Μέγ. τιμή"
+        mode="currency"
+        currency="EUR"
+        locale="el-GR"
+      />
       <Button label="Φίλτρο" @click="applyFilters" />
       <Button label="Καθαρισμός" severity="secondary" outlined @click="clearFilters" />
       <Button label="Νέο προϊόν" @click="openCreateDialog" />
@@ -161,7 +177,20 @@ onMounted(() => {
       />
     </div>
 
-    <DataTable :value="productsStore.products" :loading="productsStore.loading" lazy paginator :rows="10" :first="first" :totalRecords="productsStore.totalCount" :sortField="sortField" :sortOrder="sortOrder" stripedRows @page="onPage"  @sort="onSort">
+    <DataTable
+      :value="productsStore.products"
+      :loading="productsStore.loading"
+      lazy
+      paginator
+      :rows="10"
+      :first="first"
+      :totalRecords="productsStore.totalCount"
+      :sortField="sortField"
+      :sortOrder="sortOrder"
+      stripedRows
+      @page="onPage"
+      @sort="onSort"
+    >
       <Column field="name" header="Όνομα" sortable />
       <Column field="sku" header="SKU" sortable />
       <Column field="quantityInStock" header="Απόθεμα" sortable />
@@ -175,7 +204,13 @@ onMounted(() => {
       <Column field="size" header="Μέγεθος" />
       <Column header="Ενέργειες">
         <template #body="{ data }">
-          <Button icon="pi pi-building" text rounded aria-label="Απόθεμα ανά κατάστημα" @click="openStockDialog(data)" />
+          <Button
+            icon="pi pi-building"
+            text
+            rounded
+            aria-label="Απόθεμα ανά κατάστημα"
+            @click="openStockDialog(data)"
+          />
           <Button icon="pi pi-pencil" text rounded @click="openEditDialog(data)" />
           <Button icon="pi pi-trash" text rounded severity="danger" @click="confirmDelete(data)" />
         </template>

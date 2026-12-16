@@ -118,8 +118,16 @@ export const useProductsStore = defineStore('products', () => {
     return data
   }
 
-  async function setStoreStock(productId: number, storeId: number, quantity: number, reorderLevel: number | null) {
-    const { data } = await api.put<StoreStock>(`/products/${productId}/stock/${storeId}`, { quantity, reorderLevel })
+  async function setStoreStock(
+    productId: number,
+    storeId: number,
+    quantity: number,
+    reorderLevel: number | null,
+  ) {
+    const { data } = await api.put<StoreStock>(`/products/${productId}/stock/${storeId}`, {
+      quantity,
+      reorderLevel,
+    })
     return data
   }
 
@@ -130,5 +138,16 @@ export const useProductsStore = defineStore('products', () => {
     return data
   }
 
-  return { products, loading, totalCount, fetchProducts, createProduct, updateProduct, deleteProduct, fetchProductStock, setStoreStock, importProducts }
+  return {
+    products,
+    loading,
+    totalCount,
+    fetchProducts,
+    createProduct,
+    updateProduct,
+    deleteProduct,
+    fetchProductStock,
+    setStoreStock,
+    importProducts,
+  }
 })

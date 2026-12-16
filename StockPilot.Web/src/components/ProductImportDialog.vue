@@ -79,13 +79,18 @@ async function run(dryRun: boolean) {
 </script>
 
 <template>
-  <Dialog v-model:visible="dialogVisible" modal header="Εισαγωγή προϊόντων" :style="{ width: '46rem' }">
+  <Dialog
+    v-model:visible="dialogVisible"
+    modal
+    header="Εισαγωγή προϊόντων"
+    :style="{ width: '46rem' }"
+  >
     <div class="content">
       <p class="hint">
         Αρχείο <strong>.xlsx</strong>, <strong>.csv</strong> ή <strong>.txt</strong> με όνομα
-        <code>ΚΩΔΙΚΟΣ_ΚΑΤΑΣΤΗΜΑΤΟΣ_ΗΗΜΜΕΕ</code> (π.χ. <code>MAIN_141026.xlsx</code>) και
-        στήλες: Sku, Name, UnitPrice, Quantity, Category, Supplier, ProductFamily, Color, Size.
-        Η τιμή αλλάζει μόνο από το αρχείο του κεντρικού καταστήματος.
+        <code>ΚΩΔΙΚΟΣ_ΚΑΤΑΣΤΗΜΑΤΟΣ_ΗΗΜΜΕΕ</code> (π.χ. <code>MAIN_141026.xlsx</code>) και στήλες:
+        Sku, Name, UnitPrice, Quantity, Category, Supplier, ProductFamily, Color, Size. Η τιμή
+        αλλάζει μόνο από το αρχείο του κεντρικού καταστήματος.
       </p>
 
       <div class="picker">
@@ -143,7 +148,12 @@ async function run(dryRun: boolean) {
         :loading="busy === 'preview'"
         @click="run(true)"
       />
-      <Button label="Εισαγωγή" :disabled="!canImport" :loading="busy === 'import'" @click="run(false)" />
+      <Button
+        label="Εισαγωγή"
+        :disabled="!canImport"
+        :loading="busy === 'import'"
+        @click="run(false)"
+      />
     </template>
   </Dialog>
 </template>

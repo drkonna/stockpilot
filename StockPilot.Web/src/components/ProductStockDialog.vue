@@ -54,7 +54,7 @@ watch(
       const data = await productsStore.fetchProductStock(props.product.id)
       stock.value = data
       quantityDrafts.value = Object.fromEntries(data.stores.map((s) => [s.storeId, s.quantity]))
-levelDrafts.value = Object.fromEntries(data.stores.map((s) => [s.storeId, s.reorderLevel]))
+      levelDrafts.value = Object.fromEntries(data.stores.map((s) => [s.storeId, s.reorderLevel]))
     } catch (error) {
       toast.add({
         severity: 'error',
@@ -107,7 +107,6 @@ async function save(row: StoreStock) {
   } finally {
     savingStoreId.value = null
   }
-
 }
 </script>
 
@@ -119,50 +118,50 @@ async function save(row: StoreStock) {
     :style="{ width: '46rem' }"
   >
     <DataTable :value="stock?.stores ?? []" :loading="loading" size="small">
-  <Column header="Κατάστημα">
-    <template #body="{ data }">
-      {{ data.storeName }}
-      <Tag v-if="data.isCentral" value="Κεντρικό" severity="success" class="central-tag" />
-      <Tag v-if="data.isLow" value="Χαμηλό" severity="warn" class="central-tag" />
-    </template>
-  </Column>
-  <Column field="storeCode" header="Κωδικός" />
-  <Column header="Ποσότητα">
-    <template #body="{ data }">
-      <InputNumber
-        v-if="authStore.isAdmin"
-        v-model="quantityDrafts[data.storeId]"
-        :min="0"
-        :use-grouping="false"
-      />
-      <span v-else>{{ data.quantity }}</span>
-    </template>
-  </Column>
-  <Column header="Όριο">
-    <template #body="{ data }">
-      <InputNumber
-        v-if="authStore.isAdmin"
-        v-model="levelDrafts[data.storeId]"
-        :min="0"
-        :use-grouping="false"
-        placeholder="—"
-      />
-      <span v-else>{{ data.reorderLevel ?? '—' }}</span>
-    </template>
-  </Column>
-  <Column v-if="authStore.isAdmin">
-    <template #body="{ data }">
-      <Button
-        icon="pi pi-check"
-        rounded
-        text
-        :disabled="!isDirty(data)"
-        :loading="savingStoreId === data.storeId"
-        @click="save(data)"
-      />
-    </template>
-  </Column>
-</DataTable>
+      <Column header="Κατάστημα">
+        <template #body="{ data }">
+          {{ data.storeName }}
+          <Tag v-if="data.isCentral" value="Κεντρικό" severity="success" class="central-tag" />
+          <Tag v-if="data.isLow" value="Χαμηλό" severity="warn" class="central-tag" />
+        </template>
+      </Column>
+      <Column field="storeCode" header="Κωδικός" />
+      <Column header="Ποσότητα">
+        <template #body="{ data }">
+          <InputNumber
+            v-if="authStore.isAdmin"
+            v-model="quantityDrafts[data.storeId]"
+            :min="0"
+            :use-grouping="false"
+          />
+          <span v-else>{{ data.quantity }}</span>
+        </template>
+      </Column>
+      <Column header="Όριο">
+        <template #body="{ data }">
+          <InputNumber
+            v-if="authStore.isAdmin"
+            v-model="levelDrafts[data.storeId]"
+            :min="0"
+            :use-grouping="false"
+            placeholder="—"
+          />
+          <span v-else>{{ data.reorderLevel ?? '—' }}</span>
+        </template>
+      </Column>
+      <Column v-if="authStore.isAdmin">
+        <template #body="{ data }">
+          <Button
+            icon="pi pi-check"
+            rounded
+            text
+            :disabled="!isDirty(data)"
+            :loading="savingStoreId === data.storeId"
+            @click="save(data)"
+          />
+        </template>
+      </Column>
+    </DataTable>
 
     <template #footer>
       <strong class="total">Σύνολο: {{ total }}</strong>

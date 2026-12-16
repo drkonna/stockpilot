@@ -95,7 +95,7 @@ async function handleSave() {
     }
     emit('saved')
     emit('update:visible', false)
-  } catch (error){
+  } catch (error) {
     errorMessage.value = getApiErrorMessage(error, 'Κάτι πήγε στραβά κατά την αποθήκευση.')
   } finally {
     saving.value = false
@@ -130,7 +130,13 @@ function handleCancel() {
       </div>
       <div class="field">
         <label for="price">Τιμή</label>
-        <InputNumber id="price" v-model="form.unitPrice" mode="currency" currency="EUR" locale="el-GR" />
+        <InputNumber
+          id="price"
+          v-model="form.unitPrice"
+          mode="currency"
+          currency="EUR"
+          locale="el-GR"
+        />
       </div>
       <div class="field">
         <label for="supplier">Προμηθευτής</label>

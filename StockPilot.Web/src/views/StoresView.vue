@@ -95,11 +95,7 @@ onMounted(() => {
       </Column>
     </DataTable>
 
-    <StoreFormDialog
-      v-model:visible="dialogVisible"
-      :store="editingStore"
-      @saved="handleSaved"
-    />
+    <StoreFormDialog v-model:visible="dialogVisible" :store="editingStore" @saved="handleSaved" />
   </div>
 </template>
 
