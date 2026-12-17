@@ -9,17 +9,10 @@ import ProductStockDialog from '../ProductStockDialog.vue'
 import api from '@/services/api'
 import type { Product, ProductStock, StoreStock } from '@/stores/products'
 import { useAuthStore } from '@/stores/auth'
+import { DialogStub, fakeToken } from '@/__tests__/helpers'
 
 // The real axios instance is replaced: no network, and we can inspect what the component sends.
 vi.mock('@/services/api', () => ({ default: { get: vi.fn(), put: vi.fn() } }))
-
-// PrimeVue's Dialog renders through a Teleport to <body>; a plain stand-in keeps the test simple.
-const DialogStub = { template: '<div><slot /><slot name="footer" /></div>' }
-
-// The auth store reads the role from the JWT payload, so a token with just a role is enough.
-function fakeToken(role: string) {
-  return `header.${btoa(JSON.stringify({ role }))}.signature`
-}
 
 function storeStock(overrides: Partial<StoreStock> = {}): StoreStock {
   return {
