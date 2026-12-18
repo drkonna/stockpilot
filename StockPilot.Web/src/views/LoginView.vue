@@ -23,7 +23,7 @@ async function handleSubmit() {
     await authStore.login({ email: email.value, password: password.value })
     router.push({ name: 'products' })
   } catch {
-    errorMessage.value = 'Λάθος email ή κωδικός.'
+    errorMessage.value = 'Wrong email or password.'
   } finally {
     loading.value = false
   }
@@ -36,7 +36,7 @@ async function handleSubmit() {
       <div class="brand">
         <AppLogo :size="48" />
         <span class="brand-name">StockPilot</span>
-        <h1>Σύνδεση</h1>
+        <h1>Log in</h1>
       </div>
       <form @submit.prevent="handleSubmit">
         <div class="field">
@@ -44,7 +44,7 @@ async function handleSubmit() {
           <InputText id="email" v-model="email" type="email" autocomplete="email" required fluid />
         </div>
         <div class="field">
-          <label for="password">Κωδικός</label>
+          <label for="password">Password</label>
           <Password
             v-model="password"
             inputId="password"
@@ -56,9 +56,9 @@ async function handleSubmit() {
           />
         </div>
         <Message v-if="errorMessage" severity="error">{{ errorMessage }}</Message>
-        <Button type="submit" label="Σύνδεση" :loading="loading" fluid />
+        <Button type="submit" label="Log in" :loading="loading" fluid />
       </form>
-      <p class="switch">Δεν έχεις λογαριασμό; <RouterLink to="/register">Εγγραφή</RouterLink></p>
+      <p class="switch">No account yet? <RouterLink to="/register">Sign up</RouterLink></p>
     </div>
   </div>
 </template>

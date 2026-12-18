@@ -106,10 +106,10 @@ describe('ProductStockDialog as Admin', () => {
 
   it('shows the low-stock tag only for rows the API marks as low', async () => {
     const low = await openDialog(storeStock({ isLow: true }))
-    expect(low.text()).toContain('Χαμηλό')
+    expect(low.text()).toContain('Low')
 
     const fine = await openDialog(storeStock({ quantity: 50, isLow: false }))
-    expect(fine.text()).not.toContain('Χαμηλό')
+    expect(fine.text()).not.toContain('Low')
   })
 })
 

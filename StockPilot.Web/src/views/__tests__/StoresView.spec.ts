@@ -45,8 +45,8 @@ describe('StoresView', () => {
     const wrapper = await mountView('User')
 
     expect(wrapper.text()).toContain('North')
-    expect(wrapper.text()).not.toContain('Νέο κατάστημα')
-    expect(wrapper.text()).not.toContain('Ενέργειες')
+    expect(wrapper.text()).not.toContain('New store')
+    expect(wrapper.text()).not.toContain('Actions')
     expect(wrapper.find('.pi-trash').exists()).toBe(false)
     expect(wrapper.find('.pi-pencil').exists()).toBe(false)
   })
@@ -54,7 +54,7 @@ describe('StoresView', () => {
   it('disables delete for the central store only', async () => {
     const wrapper = await mountView('Admin')
 
-    expect(wrapper.text()).toContain('Νέο κατάστημα')
+    expect(wrapper.text()).toContain('New store')
     const buttons = wrapper.findAll('button:has(.pi-trash)')
     expect(buttons).toHaveLength(2)
     expect(buttons[0]!.attributes('disabled')).toBeDefined()
@@ -63,9 +63,7 @@ describe('StoresView', () => {
 
   it('shows the backend message in an error toast when delete fails', async () => {
     const wrapper = await mountView('Admin')
-    vi.mocked(api.delete).mockRejectedValue(
-      axiosError(409, { message: 'Το κατάστημα έχει απόθεμα.' }),
-    )
+    vi.mocked(api.delete).mockRejectedValue(axiosError(409, { message: 'The store has stock.' }))
 
     await wrapper.findAll('button:has(.pi-trash)')[1]!.trigger('click')
     await require.mock.calls[0]![0].accept()
@@ -74,8 +72,8 @@ describe('StoresView', () => {
     expect(add).toHaveBeenCalledWith(
       expect.objectContaining({
         severity: 'error',
-        summary: 'Αποτυχία διαγραφής',
-        detail: 'Το κατάστημα έχει απόθεμα.',
+        summary: 'Could not delete',
+        detail: 'The store has stock.',
       }),
     )
     expect(api.get).toHaveBeenCalledTimes(1)
@@ -89,7 +87,7 @@ describe('StoresView', () => {
     await require.mock.calls[0]![0].accept()
 
     expect(add).toHaveBeenCalledWith(
-      expect.objectContaining({ severity: 'success', summary: 'Το κατάστημα διαγράφηκε' }),
+      expect.objectContaining({ severity: 'success', summary: 'Store deleted' }),
     )
     expect(api.get).toHaveBeenCalledTimes(2)
     expect(api.get).toHaveBeenLastCalledWith('/stores')

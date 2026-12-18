@@ -14,9 +14,9 @@ const route = useRoute()
 const menuOpen = ref(false)
 
 const links = [
-  { name: 'products', label: 'Προϊόντα', icon: 'pi pi-box' },
-  { name: 'stores', label: 'Καταστήματα', icon: 'pi pi-building' },
-  { name: 'low-stock', label: 'Χαμηλό απόθεμα', icon: 'pi pi-exclamation-triangle' },
+  { name: 'products', label: 'Products', icon: 'pi pi-box' },
+  { name: 'stores', label: 'Stores', icon: 'pi pi-building' },
+  { name: 'low-stock', label: 'Low stock', icon: 'pi pi-exclamation-triangle' },
 ]
 
 // Picking a page closes the menu, whichever way the navigation happened.
@@ -40,7 +40,7 @@ async function handleLogout() {
       icon="pi pi-bars"
       text
       severity="secondary"
-      aria-label="Μενού"
+      aria-label="Menu"
       aria-controls="app-menu"
       :aria-expanded="menuOpen"
       @click="menuOpen = true"
@@ -61,7 +61,7 @@ async function handleLogout() {
       </div>
     </template>
 
-    <nav class="menu" aria-label="Κύριο μενού">
+    <nav class="menu" aria-label="Main menu">
       <RouterLink
         v-for="link in links"
         :key="link.name"
@@ -76,9 +76,9 @@ async function handleLogout() {
 
     <template #footer>
       <div class="menu-footer">
-        <span class="role">{{ authStore.isAdmin ? 'Διαχειριστής' : 'Χρήστης' }}</span>
+        <span class="role">{{ authStore.isAdmin ? 'Administrator' : 'User' }}</span>
         <Button
-          label="Αποσύνδεση"
+          label="Log out"
           icon="pi pi-sign-out"
           severity="secondary"
           outlined

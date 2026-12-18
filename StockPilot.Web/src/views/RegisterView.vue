@@ -28,7 +28,7 @@ async function handleSubmit() {
     if (axios.isAxiosError(error) && error.response?.data?.message) {
       errorMessage.value = error.response.data.message
     } else {
-      errorMessage.value = 'Κάτι πήγε στραβά κατά την εγγραφή.'
+      errorMessage.value = 'Something went wrong while signing up.'
     }
   } finally {
     loading.value = false
@@ -42,7 +42,7 @@ async function handleSubmit() {
       <div class="brand">
         <AppLogo :size="48" />
         <span class="brand-name">StockPilot</span>
-        <h1>Εγγραφή</h1>
+        <h1>Sign up</h1>
       </div>
       <form @submit.prevent="handleSubmit">
         <div class="field">
@@ -50,7 +50,7 @@ async function handleSubmit() {
           <InputText id="email" v-model="email" type="email" autocomplete="email" required fluid />
         </div>
         <div class="field">
-          <label for="password">Κωδικός</label>
+          <label for="password">Password</label>
           <Password
             v-model="password"
             inputId="password"
@@ -61,9 +61,9 @@ async function handleSubmit() {
           />
         </div>
         <Message v-if="errorMessage" severity="error">{{ errorMessage }}</Message>
-        <Button type="submit" label="Εγγραφή" :loading="loading" fluid />
+        <Button type="submit" label="Sign up" :loading="loading" fluid />
       </form>
-      <p class="switch">Έχεις ήδη λογαριασμό; <RouterLink to="/login">Σύνδεση</RouterLink></p>
+      <p class="switch">Already have an account? <RouterLink to="/login">Log in</RouterLink></p>
     </div>
   </div>
 </template>

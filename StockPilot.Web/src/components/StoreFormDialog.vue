@@ -33,7 +33,7 @@ const dialogVisible = computed({
   set: (value: boolean) => emit('update:visible', value),
 })
 
-// Κάθε φορά που ανοίγει το dialog, γεμίζουμε τη φόρμα από το store (edit) ή την αδειάζουμε (create)
+// Every time the dialog opens, fill the form from the store (edit) or clear it (create)
 watch(
   () => props.visible,
   (visible) => {
@@ -57,7 +57,7 @@ async function save() {
     }
     toast.add({
       severity: 'success',
-      summary: isEdit.value ? 'Το κατάστημα ενημερώθηκε' : 'Το κατάστημα δημιουργήθηκε',
+      summary: isEdit.value ? 'Store updated' : 'Store created',
       life: 3000,
     })
     emit('saved')
@@ -65,7 +65,7 @@ async function save() {
   } catch (error) {
     toast.add({
       severity: 'error',
-      summary: 'Αποτυχία αποθήκευσης',
+      summary: 'Could not save',
       detail: getApiErrorMessage(error),
       life: 5000,
     })
@@ -79,24 +79,24 @@ async function save() {
   <Dialog
     v-model:visible="dialogVisible"
     modal
-    :header="isEdit ? 'Επεξεργασία καταστήματος' : 'Νέο κατάστημα'"
+    :header="isEdit ? 'Edit store' : 'New store'"
     :style="{ width: '28rem' }"
   >
     <div class="form">
       <div class="field">
-        <label for="store-name">Όνομα</label>
+        <label for="store-name">Name</label>
         <InputText id="store-name" v-model="form.name" maxlength="100" fluid />
       </div>
       <div class="field">
-        <label for="store-code">Κωδικός</label>
+        <label for="store-code">Code</label>
         <InputText id="store-code" v-model="form.code" maxlength="20" fluid />
-        <small>Μετατρέπεται αυτόματα σε κεφαλαία και πρέπει να είναι μοναδικός.</small>
+        <small>Converted to upper case automatically; must be unique.</small>
       </div>
     </div>
 
     <template #footer>
-      <Button label="Άκυρο" severity="secondary" text @click="dialogVisible = false" />
-      <Button label="Αποθήκευση" :loading="saving" :disabled="!isValid" @click="save" />
+      <Button label="Cancel" severity="secondary" text @click="dialogVisible = false" />
+      <Button label="Save" :loading="saving" :disabled="!isValid" @click="save" />
     </template>
   </Dialog>
 </template>

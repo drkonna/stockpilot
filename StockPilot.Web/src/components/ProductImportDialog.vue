@@ -67,11 +67,11 @@ async function run(dryRun: boolean) {
     result.value = await productsStore.importProducts(file.value, dryRun)
     if (!dryRun) {
       imported.value = true
-      toast.add({ severity: 'success', summary: 'Η εισαγωγή ολοκληρώθηκε', life: 3000 })
+      toast.add({ severity: 'success', summary: 'Import completed', life: 3000 })
       emit('imported')
     }
   } catch (error) {
-    fileError.value = getApiErrorMessage(error, 'Η εισαγωγή απέτυχε.')
+    fileError.value = getApiErrorMessage(error, 'The import failed.')
   } finally {
     busy.value = null
   }
@@ -82,21 +82,21 @@ async function run(dryRun: boolean) {
   <Dialog
     v-model:visible="dialogVisible"
     modal
-    header="Εισαγωγή προϊόντων"
+    header="Import products"
     :style="{ width: '46rem' }"
   >
     <div class="content">
       <p class="hint">
-        Αρχείο <strong>.xlsx</strong>, <strong>.csv</strong> ή <strong>.txt</strong> με όνομα
-        <code>ΚΩΔΙΚΟΣ_ΚΑΤΑΣΤΗΜΑΤΟΣ_ΗΗΜΜΕΕ</code> (π.χ. <code>MAIN_141026.xlsx</code>) και στήλες:
-        Sku, Name, UnitPrice, Quantity, Category, Supplier, ProductFamily, Color, Size. Η τιμή
-        αλλάζει μόνο από το αρχείο του κεντρικού καταστήματος.
+        An <strong>.xlsx</strong>, <strong>.csv</strong> or <strong>.txt</strong> file named
+        <code>STORECODE_DDMMYY</code> (e.g. <code>MAIN_141026.xlsx</code>) with the columns Sku,
+        Name, UnitPrice, Quantity, Category, Supplier, ProductFamily, Color, Size. Prices change
+        only from the central store's file.
       </p>
 
       <div class="picker">
         <input ref="fileInput" type="file" accept=".xlsx,.csv,.txt" hidden @change="onFileChange" />
         <Button
-          label="Επιλογή αρχείου"
+          label="Choose file"
           icon="pi pi-upload"
           severity="secondary"
           outlined
@@ -108,40 +108,38 @@ async function run(dryRun: boolean) {
       <Message v-if="fileError" severity="error">{{ fileError }}</Message>
 
       <template v-if="result">
-        <Message v-if="result.dryRun" severity="info">
-          Προεπισκόπηση: δεν έχει αποθηκευτεί τίποτα.
-        </Message>
+        <Message v-if="result.dryRun" severity="info"> Preview: nothing has been saved. </Message>
 
         <div class="stats">
           <div class="stat">
             <span class="stat-value">{{ result.added }}</span>
-            <span class="stat-label">Προστέθηκαν</span>
+            <span class="stat-label">Added</span>
           </div>
           <div class="stat">
             <span class="stat-value">{{ result.updated }}</span>
-            <span class="stat-label">Ενημερώθηκαν</span>
+            <span class="stat-label">Updated</span>
           </div>
           <div class="stat" :class="{ 'stat-failed': result.failed > 0 }">
             <span class="stat-value">{{ result.failed }}</span>
-            <span class="stat-label">Απέτυχαν</span>
+            <span class="stat-label">Failed</span>
           </div>
         </div>
 
         <template v-if="result.errors.length > 0">
-          <h4>Σφάλματα ανά γραμμή</h4>
+          <h4>Errors by row</h4>
           <DataTable :value="result.errors" size="small" stripedRows paginator :rows="10">
-            <Column field="row" header="Γραμμή" style="width: 6rem" />
+            <Column field="row" header="Row" style="width: 6rem" />
             <Column field="sku" header="SKU" style="width: 10rem" />
-            <Column field="message" header="Σφάλμα" />
+            <Column field="message" header="Error" />
           </DataTable>
         </template>
       </template>
     </div>
 
     <template #footer>
-      <Button label="Κλείσιμο" severity="secondary" text @click="dialogVisible = false" />
+      <Button label="Close" severity="secondary" text @click="dialogVisible = false" />
       <Button
-        label="Προεπισκόπηση"
+        label="Preview"
         severity="secondary"
         outlined
         :disabled="!file || busy !== null"
@@ -149,7 +147,7 @@ async function run(dryRun: boolean) {
         @click="run(true)"
       />
       <Button
-        label="Εισαγωγή"
+        label="Import"
         :disabled="!canImport"
         :loading="busy === 'import'"
         @click="run(false)"

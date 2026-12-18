@@ -52,13 +52,13 @@ describe('ProductImportDialog', () => {
 
   it('keeps Preview and Import disabled until a file is selected', async () => {
     const wrapper = await openDialog()
-    expect(isDisabled(wrapper, 'Προεπισκόπηση')).toBe(true)
-    expect(isDisabled(wrapper, 'Εισαγωγή')).toBe(true)
+    expect(isDisabled(wrapper, 'Preview')).toBe(true)
+    expect(isDisabled(wrapper, 'Import')).toBe(true)
 
     await selectFile(wrapper)
 
-    expect(isDisabled(wrapper, 'Προεπισκόπηση')).toBe(false)
-    expect(isDisabled(wrapper, 'Εισαγωγή')).toBe(false)
+    expect(isDisabled(wrapper, 'Preview')).toBe(false)
+    expect(isDisabled(wrapper, 'Import')).toBe(false)
   })
 
   it('previews with dryRun true, shows the stats and keeps Import enabled', async () => {
@@ -68,7 +68,7 @@ describe('ProductImportDialog', () => {
     } as never)
     const file = await selectFile(wrapper)
 
-    await button(wrapper, 'Προεπισκόπηση').trigger('click')
+    await button(wrapper, 'Preview').trigger('click')
     await flushPromises()
 
     expect(api.post).toHaveBeenCalledWith('/products/import', expect.any(FormData), {
@@ -76,10 +76,10 @@ describe('ProductImportDialog', () => {
     })
     const form = vi.mocked(api.post).mock.calls[0]![1] as FormData
     expect((form.get('file') as File).name).toBe(file.name)
-    expect(wrapper.text()).toContain('Προεπισκόπηση: δεν έχει αποθηκευτεί τίποτα.')
+    expect(wrapper.text()).toContain('Preview: nothing has been saved.')
     expect(wrapper.text()).toContain('7')
-    expect(wrapper.text()).toContain('Προστέθηκαν')
-    expect(isDisabled(wrapper, 'Εισαγωγή')).toBe(false)
+    expect(wrapper.text()).toContain('Added')
+    expect(isDisabled(wrapper, 'Import')).toBe(false)
     expect(wrapper.emitted('imported')).toBeUndefined()
     expect(add).not.toHaveBeenCalled()
   })
@@ -89,47 +89,47 @@ describe('ProductImportDialog', () => {
     vi.mocked(api.post).mockResolvedValue({ data: importResult() } as never)
     await selectFile(wrapper)
 
-    await button(wrapper, 'Εισαγωγή').trigger('click')
+    await button(wrapper, 'Import').trigger('click')
     await flushPromises()
 
     expect(api.post).toHaveBeenCalledWith('/products/import', expect.any(FormData), {
       params: { dryRun: false },
     })
     expect(add).toHaveBeenCalledWith(
-      expect.objectContaining({ severity: 'success', summary: 'Η εισαγωγή ολοκληρώθηκε' }),
+      expect.objectContaining({ severity: 'success', summary: 'Import completed' }),
     )
     expect(wrapper.emitted('imported')).toHaveLength(1)
-    expect(wrapper.text()).not.toContain('Προεπισκόπηση: δεν')
-    expect(isDisabled(wrapper, 'Εισαγωγή')).toBe(true)
-    expect(isDisabled(wrapper, 'Προεπισκόπηση')).toBe(false)
+    expect(wrapper.text()).not.toContain('Preview: nothing')
+    expect(isDisabled(wrapper, 'Import')).toBe(true)
+    expect(isDisabled(wrapper, 'Preview')).toBe(false)
   })
 
   it('enables Import again when another file is selected after an import', async () => {
     const wrapper = await openDialog()
     vi.mocked(api.post).mockResolvedValue({ data: importResult() } as never)
     await selectFile(wrapper)
-    await button(wrapper, 'Εισαγωγή').trigger('click')
+    await button(wrapper, 'Import').trigger('click')
     await flushPromises()
-    expect(isDisabled(wrapper, 'Εισαγωγή')).toBe(true)
+    expect(isDisabled(wrapper, 'Import')).toBe(true)
 
     await selectFile(wrapper, 'SHOP_151026.csv')
 
-    expect(isDisabled(wrapper, 'Εισαγωγή')).toBe(false)
+    expect(isDisabled(wrapper, 'Import')).toBe(false)
     expect(wrapper.text()).toContain('SHOP_151026.csv')
   })
 
   it('shows the backend message and no stats when the file is rejected', async () => {
     const wrapper = await openDialog()
     vi.mocked(api.post).mockRejectedValue(
-      axiosError(400, { message: 'Άγνωστο κατάστημα στο όνομα αρχείου.' }),
+      axiosError(400, { message: 'Unknown store in the file name.' }),
     )
     await selectFile(wrapper)
 
-    await button(wrapper, 'Εισαγωγή').trigger('click')
+    await button(wrapper, 'Import').trigger('click')
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Άγνωστο κατάστημα στο όνομα αρχείου.')
-    expect(wrapper.text()).not.toContain('Προστέθηκαν')
+    expect(wrapper.text()).toContain('Unknown store in the file name.')
+    expect(wrapper.text()).not.toContain('Added')
     expect(wrapper.emitted('imported')).toBeUndefined()
     expect(add).not.toHaveBeenCalled()
   })
@@ -138,26 +138,26 @@ describe('ProductImportDialog', () => {
     const wrapper = await openDialog()
     vi.mocked(api.post).mockResolvedValueOnce({ data: importResult({ dryRun: true }) } as never)
     await selectFile(wrapper)
-    await button(wrapper, 'Προεπισκόπηση').trigger('click')
+    await button(wrapper, 'Preview').trigger('click')
     await flushPromises()
-    expect(wrapper.text()).toContain('Προστέθηκαν')
+    expect(wrapper.text()).toContain('Added')
 
     await wrapper.setProps({ visible: false })
     await wrapper.setProps({ visible: true })
 
     expect(wrapper.text()).not.toContain('MAIN_141026.csv')
-    expect(wrapper.text()).not.toContain('Προστέθηκαν')
-    expect(isDisabled(wrapper, 'Εισαγωγή')).toBe(true)
+    expect(wrapper.text()).not.toContain('Added')
+    expect(isDisabled(wrapper, 'Import')).toBe(true)
 
-    vi.mocked(api.post).mockRejectedValueOnce(axiosError(400, { message: 'Κακό αρχείο.' }))
+    vi.mocked(api.post).mockRejectedValueOnce(axiosError(400, { message: 'Bad file.' }))
     await selectFile(wrapper)
-    await button(wrapper, 'Εισαγωγή').trigger('click')
+    await button(wrapper, 'Import').trigger('click')
     await flushPromises()
-    expect(wrapper.text()).toContain('Κακό αρχείο.')
+    expect(wrapper.text()).toContain('Bad file.')
 
     await wrapper.setProps({ visible: false })
     await wrapper.setProps({ visible: true })
-    expect(wrapper.text()).not.toContain('Κακό αρχείο.')
+    expect(wrapper.text()).not.toContain('Bad file.')
   })
 
   it('lists the row errors when some rows failed', async () => {
@@ -165,16 +165,16 @@ describe('ProductImportDialog', () => {
     vi.mocked(api.post).mockResolvedValue({
       data: importResult({
         failed: 1,
-        errors: [{ row: 4, sku: 'BAD-1', message: 'Λάθος τιμή.' }],
+        errors: [{ row: 4, sku: 'BAD-1', message: 'Wrong price.' }],
       }),
     } as never)
     await selectFile(wrapper)
 
-    await button(wrapper, 'Εισαγωγή').trigger('click')
+    await button(wrapper, 'Import').trigger('click')
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Σφάλματα ανά γραμμή')
+    expect(wrapper.text()).toContain('Errors by row')
     expect(wrapper.text()).toContain('BAD-1')
-    expect(wrapper.text()).toContain('Λάθος τιμή.')
+    expect(wrapper.text()).toContain('Wrong price.')
   })
 })

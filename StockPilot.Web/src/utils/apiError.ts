@@ -1,10 +1,10 @@
 import axios from 'axios'
 
-export function getApiErrorMessage(error: unknown, fallback = 'Κάτι πήγε στραβά.'): string {
+export function getApiErrorMessage(error: unknown, fallback = 'Something went wrong.'): string {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data
 
-    // Τα δικά μας 400/404/409: { message: "..." }
+    // Our own 400/404/409 responses: { message: "..." }
     if (data?.message) return data.message
 
     // Validation errors (ValidationProblem): { errors: { Name: ["..."], ... } }
@@ -15,7 +15,7 @@ export function getApiErrorMessage(error: unknown, fallback = 'Κάτι πήγε
     }
 
     if (error.response?.status === 403) {
-      return 'Δεν έχεις δικαίωμα για αυτή την ενέργεια.'
+      return 'You do not have permission for this action.'
     }
   }
   return fallback

@@ -44,7 +44,7 @@ async function mountTopBar(role = 'Admin') {
 }
 
 const burger = (wrapper: Awaited<ReturnType<typeof mountTopBar>>['wrapper']) =>
-  wrapper.find('button[aria-label="Μενού"]')
+  wrapper.find('button[aria-label="Menu"]')
 
 describe('AppTopBar', () => {
   beforeEach(() => {
@@ -60,13 +60,13 @@ describe('AppTopBar', () => {
 
     expect(burger(wrapper).attributes('aria-expanded')).toBe('true')
     const links = wrapper.findAll('.menu-link').map((l) => l.text())
-    expect(links).toEqual(['Προϊόντα', 'Καταστήματα', 'Χαμηλό απόθεμα'])
+    expect(links).toEqual(['Products', 'Stores', 'Low stock'])
   })
 
   it('marks the current page and closes the menu after navigating', async () => {
     const { wrapper, router } = await mountTopBar()
     await burger(wrapper).trigger('click')
-    expect(wrapper.find('.menu-link.active').text()).toBe('Προϊόντα')
+    expect(wrapper.find('.menu-link.active').text()).toBe('Products')
 
     await router.push('/stores')
     await flushPromises()
@@ -77,11 +77,11 @@ describe('AppTopBar', () => {
   it('shows the role in the menu', async () => {
     const admin = await mountTopBar('Admin')
     await burger(admin.wrapper).trigger('click')
-    expect(admin.wrapper.text()).toContain('Διαχειριστής')
+    expect(admin.wrapper.text()).toContain('Administrator')
 
     const user = await mountTopBar('User')
     await burger(user.wrapper).trigger('click')
-    expect(user.wrapper.text()).toContain('Χρήστης')
+    expect(user.wrapper.text()).toContain('User')
   })
 
   it('logs out from the menu and goes to the login page', async () => {
@@ -89,7 +89,7 @@ describe('AppTopBar', () => {
     const { wrapper, router } = await mountTopBar()
     await burger(wrapper).trigger('click')
 
-    const logout = wrapper.findAll('button').find((b) => b.text().includes('Αποσύνδεση'))!
+    const logout = wrapper.findAll('button').find((b) => b.text().includes('Log out'))!
     await logout.trigger('click')
     await flushPromises()
 

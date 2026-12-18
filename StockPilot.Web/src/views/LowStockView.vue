@@ -13,7 +13,7 @@ const toast = useToast()
 
 const countLabel = computed(() => {
   const n = lowStockStore.items.length
-  return n === 1 ? '1 θέση κάτω από το όριο' : `${n} θέσεις κάτω από το όριο`
+  return n === 1 ? '1 item below its reorder level' : `${n} items below their reorder level`
 })
 
 onMounted(async () => {
@@ -22,7 +22,7 @@ onMounted(async () => {
   } catch (error) {
     toast.add({
       severity: 'error',
-      summary: 'Αποτυχία φόρτωσης',
+      summary: 'Could not load',
       detail: getApiErrorMessage(error),
       life: 5000,
     })
@@ -32,25 +32,25 @@ onMounted(async () => {
 
 <template>
   <div class="page">
-    <PageHeader title="Χαμηλό απόθεμα" :subtitle="countLabel" />
+    <PageHeader title="Low stock" :subtitle="countLabel" />
 
     <div class="card table-card">
       <DataTable :value="lowStockStore.items" :loading="lowStockStore.loading" stripedRows>
-        <Column header="Προϊόν">
+        <Column header="Product">
           <template #body="{ data }">
             {{ data.productName }} <small class="sku">({{ data.sku }})</small>
           </template>
         </Column>
-        <Column field="storeName" header="Κατάστημα" />
-        <Column field="quantity" header="Ποσότητα" />
-        <Column field="reorderLevel" header="Όριο" />
-        <Column header="Κατάσταση">
+        <Column field="storeName" header="Store" />
+        <Column field="quantity" header="Quantity" />
+        <Column field="reorderLevel" header="Reorder level" />
+        <Column header="Status">
           <template #body="{ data }">
-            <Tag v-if="data.quantity === 0" value="Εξαντλήθηκε" severity="danger" />
-            <Tag v-else value="Χαμηλό" severity="warn" />
+            <Tag v-if="data.quantity === 0" value="Out of stock" severity="danger" />
+            <Tag v-else value="Low" severity="warn" />
           </template>
         </Column>
-        <template #empty>Δεν υπάρχουν προϊόντα κάτω από το όριο.</template>
+        <template #empty>No products are below their reorder level.</template>
       </DataTable>
     </div>
   </div>

@@ -131,6 +131,6 @@ describe('AlertBell', () => {
 
     expect(wrapper.text()).toContain('Product 5')
     expect(wrapper.text()).not.toContain('Product 6')
-    expect(wrapper.text()).toContain('+2 ακόμη')
+    expect(wrapper.text()).toContain('+2 more')
   })
 })

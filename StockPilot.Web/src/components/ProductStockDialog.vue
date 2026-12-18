@@ -31,7 +31,7 @@ const productsStore = useProductsStore()
 const toast = useToast()
 
 const stock = ref<ProductStock | null>(null)
-// Οι τιμές που πληκτρολογεί ο χρήστης, ανά storeId, ξεχωριστά από τις αποθηκευμένες
+// The values the user types, per storeId, kept apart from the saved ones
 const quantityDrafts = ref<Record<number, number | null>>({})
 const levelDrafts = ref<Record<number, number | null>>({})
 const loading = ref(false)
@@ -58,7 +58,7 @@ watch(
     } catch (error) {
       toast.add({
         severity: 'error',
-        summary: 'Αποτυχία φόρτωσης αποθέματος',
+        summary: 'Could not load the stock',
         detail: getApiErrorMessage(error),
         life: 5000,
       })
@@ -95,12 +95,12 @@ async function save(row: StoreStock) {
       target.reorderLevel = updated.reorderLevel
       target.isLow = updated.isLow
     }
-    toast.add({ severity: 'success', summary: 'Το απόθεμα ενημερώθηκε', life: 3000 })
+    toast.add({ severity: 'success', summary: 'Stock updated', life: 3000 })
     emit('saved')
   } catch (error) {
     toast.add({
       severity: 'error',
-      summary: 'Αποτυχία αποθήκευσης',
+      summary: 'Could not save',
       detail: getApiErrorMessage(error),
       life: 5000,
     })
@@ -114,19 +114,19 @@ async function save(row: StoreStock) {
   <Dialog
     v-model:visible="dialogVisible"
     modal
-    :header="`Απόθεμα: ${product?.name ?? ''}`"
+    :header="`Stock: ${product?.name ?? ''}`"
     :style="{ width: '46rem' }"
   >
     <DataTable :value="stock?.stores ?? []" :loading="loading" size="small">
-      <Column header="Κατάστημα">
+      <Column header="Store">
         <template #body="{ data }">
           {{ data.storeName }}
-          <Tag v-if="data.isCentral" value="Κεντρικό" severity="success" class="central-tag" />
-          <Tag v-if="data.isLow" value="Χαμηλό" severity="warn" class="central-tag" />
+          <Tag v-if="data.isCentral" value="Central" severity="success" class="central-tag" />
+          <Tag v-if="data.isLow" value="Low" severity="warn" class="central-tag" />
         </template>
       </Column>
-      <Column field="storeCode" header="Κωδικός" />
-      <Column header="Ποσότητα">
+      <Column field="storeCode" header="Code" />
+      <Column header="Quantity">
         <template #body="{ data }">
           <InputNumber
             v-if="authStore.isAdmin"
@@ -137,7 +137,7 @@ async function save(row: StoreStock) {
           <span v-else>{{ data.quantity }}</span>
         </template>
       </Column>
-      <Column header="Όριο">
+      <Column header="Reorder level">
         <template #body="{ data }">
           <InputNumber
             v-if="authStore.isAdmin"
@@ -163,8 +163,8 @@ async function save(row: StoreStock) {
     </DataTable>
 
     <template #footer>
-      <strong class="total">Σύνολο: {{ total }}</strong>
-      <Button label="Κλείσιμο" severity="secondary" @click="dialogVisible = false" />
+      <strong class="total">Total: {{ total }}</strong>
+      <Button label="Close" severity="secondary" @click="dialogVisible = false" />
     </template>
   </Dialog>
 </template>

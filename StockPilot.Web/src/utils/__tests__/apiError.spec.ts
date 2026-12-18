@@ -17,11 +17,11 @@ describe('getApiErrorMessage', () => {
   })
 
   it('explains a 403 without a body', () => {
-    expect(getApiErrorMessage(axiosError(403))).toBe('Δεν έχεις δικαίωμα για αυτή την ενέργεια.')
+    expect(getApiErrorMessage(axiosError(403))).toBe('You do not have permission for this action.')
   })
 
   it('returns the default fallback for errors that are not from axios', () => {
-    expect(getApiErrorMessage(new Error('boom'))).toBe('Κάτι πήγε στραβά.')
+    expect(getApiErrorMessage(new Error('boom'))).toBe('Something went wrong.')
   })
 
   it('uses a custom fallback for a 500 without a body', () => {

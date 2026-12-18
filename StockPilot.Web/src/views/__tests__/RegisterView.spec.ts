@@ -34,12 +34,12 @@ describe('RegisterView', () => {
 
   it('shows the backend message when registration fails with one', async () => {
     vi.mocked(api.post).mockRejectedValue(
-      axiosError(409, { message: 'Το email χρησιμοποιείται ήδη.' }),
+      axiosError(409, { message: 'This email is already in use.' }),
     )
 
     const wrapper = await submitForm()
 
-    expect(wrapper.text()).toContain('Το email χρησιμοποιείται ήδη.')
+    expect(wrapper.text()).toContain('This email is already in use.')
     expect(push).not.toHaveBeenCalled()
   })
 
@@ -48,7 +48,7 @@ describe('RegisterView', () => {
 
     const wrapper = await submitForm()
 
-    expect(wrapper.text()).toContain('Κάτι πήγε στραβά κατά την εγγραφή.')
+    expect(wrapper.text()).toContain('Something went wrong while signing up.')
     expect(push).not.toHaveBeenCalled()
   })
 

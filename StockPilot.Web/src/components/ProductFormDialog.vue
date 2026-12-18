@@ -70,7 +70,7 @@ watch(
 async function handleSave() {
   errorMessage.value = ''
   if (!form.supplierId) {
-    errorMessage.value = 'Επίλεξε προμηθευτή.'
+    errorMessage.value = 'Select a supplier.'
     return
   }
 
@@ -96,7 +96,7 @@ async function handleSave() {
     emit('saved')
     emit('update:visible', false)
   } catch (error) {
-    errorMessage.value = getApiErrorMessage(error, 'Κάτι πήγε στραβά κατά την αποθήκευση.')
+    errorMessage.value = getApiErrorMessage(error, 'Something went wrong while saving.')
   } finally {
     saving.value = false
   }
@@ -112,12 +112,12 @@ function handleCancel() {
     :visible="visible"
     @update:visible="(v) => emit('update:visible', v)"
     modal
-    :header="product ? 'Επεξεργασία προϊόντος' : 'Νέο προϊόν'"
+    :header="product ? 'Edit product' : 'New product'"
     :style="{ width: '30rem' }"
   >
     <div class="form-grid">
       <div class="field">
-        <label for="name">Όνομα</label>
+        <label for="name">Name</label>
         <InputText id="name" v-model="form.name" />
       </div>
       <div class="field">
@@ -125,60 +125,60 @@ function handleCancel() {
         <InputText id="sku" v-model="form.sku" />
       </div>
       <div class="field">
-        <label for="quantity">Απόθεμα</label>
+        <label for="quantity">Stock</label>
         <InputNumber id="quantity" v-model="form.quantityInStock" :min="0" />
       </div>
       <div class="field">
-        <label for="price">Τιμή</label>
+        <label for="price">Price</label>
         <InputNumber
           id="price"
           v-model="form.unitPrice"
           mode="currency"
           currency="EUR"
-          locale="el-GR"
+          locale="en-GB"
         />
       </div>
       <div class="field">
-        <label for="supplier">Προμηθευτής</label>
+        <label for="supplier">Supplier</label>
         <Select
           id="supplier"
           v-model="form.supplierId"
           :options="lookupsStore.suppliers"
           optionLabel="name"
           optionValue="id"
-          placeholder="Επίλεξε προμηθευτή"
+          placeholder="Select a supplier"
         />
       </div>
       <div class="field">
-        <label for="category">Κατηγορία</label>
+        <label for="category">Category</label>
         <Select
           id="category"
           v-model="form.categoryId"
           :options="lookupsStore.categories"
           optionLabel="name"
           optionValue="id"
-          placeholder="Επίλεξε κατηγορία"
+          placeholder="Select a category"
           showClear
         />
       </div>
       <div class="field">
-        <label for="family">Product Family</label>
+        <label for="family">Product family</label>
         <Select
           id="family"
           v-model="form.productFamilyId"
           :options="lookupsStore.productFamilies"
           optionLabel="name"
           optionValue="id"
-          placeholder="Επίλεξε family"
+          placeholder="Select a family"
           showClear
         />
       </div>
       <div class="field">
-        <label for="color">Χρώμα</label>
+        <label for="color">Color</label>
         <InputText id="color" v-model="form.color" />
       </div>
       <div class="field">
-        <label for="size">Μέγεθος</label>
+        <label for="size">Size</label>
         <InputText id="size" v-model="form.size" />
       </div>
     </div>
@@ -186,8 +186,8 @@ function handleCancel() {
     <Message v-if="errorMessage" severity="error">{{ errorMessage }}</Message>
 
     <template #footer>
-      <Button label="Άκυρο" severity="secondary" outlined @click="handleCancel" />
-      <Button label="Αποθήκευση" :loading="saving" @click="handleSave" />
+      <Button label="Cancel" severity="secondary" outlined @click="handleCancel" />
+      <Button label="Save" :loading="saving" @click="handleSave" />
     </template>
   </Dialog>
 </template>

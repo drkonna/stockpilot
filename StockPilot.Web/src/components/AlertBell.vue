@@ -24,7 +24,7 @@ async function refresh() {
 }
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleString('el-GR', { dateStyle: 'short', timeStyle: 'short' })
+  return new Date(iso).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })
 }
 
 onMounted(() => {
@@ -43,27 +43,27 @@ onUnmounted(() => {
     icon="pi pi-bell"
     text
     severity="secondary"
-    aria-label="Ειδοποιήσεις"
+    aria-label="Notifications"
     :badge="count > 0 ? String(count) : undefined"
     badge-severity="danger"
     @click="popover?.toggle($event)"
   />
   <Popover ref="popover">
     <div class="alerts">
-      <p v-if="count === 0" class="empty">Δεν υπάρχουν ειδοποιήσεις.</p>
+      <p v-if="count === 0" class="empty">No notifications.</p>
       <ul v-else>
         <li v-for="alert in shown" :key="alert.id">
           <strong>{{ alert.productName }}</strong>
           <small>
-            {{ alert.storeName }} · ποσότητα {{ alert.quantityAtDetection }} / όριο
+            {{ alert.storeName }} · quantity {{ alert.quantityAtDetection }} / reorder level
             {{ alert.reorderLevelAtDetection }}
           </small>
           <small class="when">{{ formatDate(alert.createdAt) }}</small>
         </li>
       </ul>
-      <p v-if="count > MAX_SHOWN" class="more">+{{ count - MAX_SHOWN }} ακόμη</p>
+      <p v-if="count > MAX_SHOWN" class="more">+{{ count - MAX_SHOWN }} more</p>
       <RouterLink :to="{ name: 'low-stock' }" @click="popover?.hide()">
-        Όλο το χαμηλό απόθεμα
+        View all low stock
       </RouterLink>
     </div>
   </Popover>

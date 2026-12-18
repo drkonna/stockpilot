@@ -28,7 +28,7 @@ async function openDialog(store: Store | null = null) {
 type Wrapper = Awaited<ReturnType<typeof openDialog>>
 
 const saveButton = (wrapper: Wrapper) =>
-  wrapper.findAllComponents(Button).find((b) => b.props('label') === 'Αποθήκευση')!
+  wrapper.findAllComponents(Button).find((b) => b.props('label') === 'Save')!
 
 async function fill(wrapper: Wrapper, name: string, code: string) {
   await wrapper.find('#store-name').setValue(name)
@@ -64,7 +64,7 @@ describe('StoreFormDialog', () => {
 
     expect(api.post).toHaveBeenCalledWith('/stores', { name: 'North', code: 'no' })
     expect(add).toHaveBeenCalledWith(
-      expect.objectContaining({ severity: 'success', summary: 'Το κατάστημα δημιουργήθηκε' }),
+      expect.objectContaining({ severity: 'success', summary: 'Store created' }),
     )
     expect(wrapper.emitted('saved')).toHaveLength(1)
     expect(wrapper.emitted('update:visible')).toEqual([[false]])
@@ -84,7 +84,7 @@ describe('StoreFormDialog', () => {
     expect(api.put).toHaveBeenCalledWith('/stores/5', { name: 'Main Hub', code: 'MAIN' })
     expect(api.post).not.toHaveBeenCalled()
     expect(add).toHaveBeenCalledWith(
-      expect.objectContaining({ severity: 'success', summary: 'Το κατάστημα ενημερώθηκε' }),
+      expect.objectContaining({ severity: 'success', summary: 'Store updated' }),
     )
     expect(wrapper.emitted('saved')).toHaveLength(1)
   })
@@ -92,7 +92,7 @@ describe('StoreFormDialog', () => {
   it('shows an error toast with the backend message and stays open when saving fails', async () => {
     const wrapper = await openDialog()
     vi.mocked(api.post).mockRejectedValue(
-      axiosError(409, { message: 'Υπάρχει ήδη κατάστημα με αυτόν τον κωδικό.' }),
+      axiosError(409, { message: 'A store with this code already exists.' }),
     )
     await fill(wrapper, 'North', 'NO')
 
@@ -102,8 +102,8 @@ describe('StoreFormDialog', () => {
     expect(add).toHaveBeenCalledWith(
       expect.objectContaining({
         severity: 'error',
-        summary: 'Αποτυχία αποθήκευσης',
-        detail: 'Υπάρχει ήδη κατάστημα με αυτόν τον κωδικό.',
+        summary: 'Could not save',
+        detail: 'A store with this code already exists.',
       }),
     )
     expect(wrapper.emitted('saved')).toBeUndefined()

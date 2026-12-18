@@ -87,22 +87,29 @@ describe('ProductsView', () => {
   it('shows the create, import, edit and delete actions to an admin', async () => {
     const wrapper = await mountView('Admin')
 
-    expect(wrapper.text()).toContain('Εισαγωγή')
-    expect(wrapper.text()).toContain('Νέο προϊόν')
-    expect(wrapper.find('button[aria-label="Επεξεργασία"]').exists()).toBe(true)
-    expect(wrapper.find('button[aria-label="Διαγραφή"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Import')
+    expect(wrapper.text()).toContain('New product')
+    expect(wrapper.find('button[aria-label="Edit"]').exists()).toBe(true)
+    expect(wrapper.find('button[aria-label="Delete"]').exists()).toBe(true)
   })
 
   // The API rejects these for non-admins anyway; the UI must not offer them either.
   it('hides the create, import, edit and delete actions from a non-admin', async () => {
     const wrapper = await mountView('User')
 
-    expect(wrapper.text()).not.toContain('Εισαγωγή')
-    expect(wrapper.text()).not.toContain('Νέο προϊόν')
-    expect(wrapper.find('button[aria-label="Επεξεργασία"]').exists()).toBe(false)
-    expect(wrapper.find('button[aria-label="Διαγραφή"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Import')
+    expect(wrapper.text()).not.toContain('New product')
+    expect(wrapper.find('button[aria-label="Edit"]').exists()).toBe(false)
+    expect(wrapper.find('button[aria-label="Delete"]').exists()).toBe(false)
     // Viewing the stock per store stays available to everyone.
-    expect(wrapper.find('button[aria-label="Απόθεμα ανά κατάστημα"]').exists()).toBe(true)
+    expect(wrapper.find('button[aria-label="Stock per store"]').exists()).toBe(true)
+  })
+
+  it('shows prices in euros with the en-GB format', async () => {
+    productResponses = [{ total: 1 }]
+    const wrapper = await mountView()
+
+    expect(wrapper.text()).toContain('€9.50')
   })
 
   it('goes back to page 1 when a filter is applied from a later page', async () => {
@@ -111,10 +118,10 @@ describe('ProductsView', () => {
     await flushPromises()
     expect(pages().at(-1)).toBe(3)
 
-    await wrapper.find('input[placeholder="Αναζήτηση (όνομα/SKU)"]').setValue('shirt')
+    await wrapper.find('input[placeholder="Search (name/SKU)"]').setValue('shirt')
     await wrapper
       .findAll('button')
-      .find((b) => b.text() === 'Φίλτρο')!
+      .find((b) => b.text() === 'Filter')!
       .trigger('click')
     await flushPromises()
 

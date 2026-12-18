@@ -52,7 +52,7 @@ async function openDialog(item: Product | null = null) {
 type Wrapper = Awaited<ReturnType<typeof openDialog>>
 
 const saveButton = (wrapper: Wrapper) =>
-  wrapper.findAllComponents(Button).find((b) => b.props('label') === 'Αποθήκευση')!
+  wrapper.findAllComponents(Button).find((b) => b.props('label') === 'Save')!
 
 const inputValue = (wrapper: Wrapper, selector: string) =>
   (wrapper.find(selector).element as HTMLInputElement).value
@@ -87,7 +87,7 @@ describe('ProductFormDialog', () => {
 
     await save(wrapper)
 
-    expect(wrapper.text()).toContain('Επίλεξε προμηθευτή.')
+    expect(wrapper.text()).toContain('Select a supplier.')
     expect(api.post).not.toHaveBeenCalled()
     expect(api.put).not.toHaveBeenCalled()
     expect(wrapper.emitted('saved')).toBeUndefined()
@@ -167,12 +167,12 @@ describe('ProductFormDialog', () => {
   it('shows the backend message and stays open when the save fails', async () => {
     const wrapper = await openDialog(product())
     vi.mocked(api.put).mockRejectedValue(
-      axiosError(409, { message: 'Υπάρχει ήδη προϊόν με αυτό το SKU.' }),
+      axiosError(409, { message: 'A product with this SKU already exists.' }),
     )
 
     await save(wrapper)
 
-    expect(wrapper.text()).toContain('Υπάρχει ήδη προϊόν με αυτό το SKU.')
+    expect(wrapper.text()).toContain('A product with this SKU already exists.')
     expect(wrapper.emitted('saved')).toBeUndefined()
     expect(wrapper.emitted('update:visible')).toBeUndefined()
   })
@@ -191,7 +191,7 @@ describe('ProductFormDialog', () => {
 
     // The supplier was cleared too, so saving is refused.
     await save(wrapper)
-    expect(wrapper.text()).toContain('Επίλεξε προμηθευτή.')
+    expect(wrapper.text()).toContain('Select a supplier.')
     expect(api.post).not.toHaveBeenCalled()
   })
 })

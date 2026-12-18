@@ -36,7 +36,7 @@ describe('LoginView', () => {
 
     const wrapper = await submitForm()
 
-    expect(wrapper.text()).toContain('Λάθος email ή κωδικός.')
+    expect(wrapper.text()).toContain('Wrong email or password.')
     expect(push).not.toHaveBeenCalled()
   })
 
@@ -51,6 +51,6 @@ describe('LoginView', () => {
       { skipAuth: true },
     )
     expect(push).toHaveBeenCalledWith({ name: 'products' })
-    expect(wrapper.text()).not.toContain('Λάθος email ή κωδικός.')
+    expect(wrapper.text()).not.toContain('Wrong email or password.')
   })
 })

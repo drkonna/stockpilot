@@ -38,9 +38,13 @@ const sortOrder = ref<number | undefined>(undefined) // 1 = ascending, -1 = desc
 const dialogVisible = ref(false)
 const editingProduct = ref<Product | null>(null)
 
+// en-GB with euros: €12.50
+const priceFormat = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR' })
+const formatPrice = (value: number) => priceFormat.format(value)
+
 const countLabel = computed(() => {
   const n = productsStore.totalCount
-  return n === 1 ? '1 προϊόν' : `${n} προϊόντα`
+  return n === 1 ? '1 product' : `${n} products`
 })
 
 async function loadProducts() {
@@ -113,11 +117,11 @@ function openEditDialog(product: Product) {
 
 function confirmDelete(product: Product) {
   confirm.require({
-    message: `Θέλεις σίγουρα να διαγράψεις το "${product.name}";`,
-    header: 'Επιβεβαίωση διαγραφής',
+    message: `Are you sure you want to delete "${product.name}"?`,
+    header: 'Confirm deletion',
     icon: 'pi pi-exclamation-triangle',
-    acceptLabel: 'Διαγραφή',
-    rejectLabel: 'Άκυρο',
+    acceptLabel: 'Delete',
+    rejectLabel: 'Cancel',
     acceptProps: { severity: 'danger' },
     accept: async () => {
       await productsStore.deleteProduct(product.id)
@@ -142,44 +146,44 @@ onMounted(() => {
 
 <template>
   <div class="page">
-    <PageHeader title="Προϊόντα" :subtitle="countLabel" />
+    <PageHeader title="Products" :subtitle="countLabel" />
 
     <!-- Subheader: filters on the left, the page's actions on the right -->
     <div class="toolbar">
       <div class="filters">
         <InputText
           v-model="filters.search"
-          placeholder="Αναζήτηση (όνομα/SKU)"
+          placeholder="Search (name/SKU)"
           @keyup.enter="applyFilters"
         />
-        <InputNumber v-model="filters.minQuantity" placeholder="Ελάχ. απόθεμα" />
-        <InputNumber v-model="filters.maxQuantity" placeholder="Μέγ. απόθεμα" />
+        <InputNumber v-model="filters.minQuantity" placeholder="Min. stock" />
+        <InputNumber v-model="filters.maxQuantity" placeholder="Max. stock" />
         <InputNumber
           v-model="filters.minPrice"
-          placeholder="Ελάχ. τιμή"
+          placeholder="Min. price"
           mode="currency"
           currency="EUR"
           locale="el-GR"
         />
         <InputNumber
           v-model="filters.maxPrice"
-          placeholder="Μέγ. τιμή"
+          placeholder="Max. price"
           mode="currency"
           currency="EUR"
           locale="el-GR"
         />
-        <Button label="Φίλτρο" icon="pi pi-filter" @click="applyFilters" />
-        <Button label="Καθαρισμός" severity="secondary" text @click="clearFilters" />
+        <Button label="Filter" icon="pi pi-filter" @click="applyFilters" />
+        <Button label="Clear" severity="secondary" text @click="clearFilters" />
       </div>
       <div v-if="authStore.isAdmin" class="actions">
         <Button
-          label="Εισαγωγή"
+          label="Import"
           icon="pi pi-file-import"
           severity="secondary"
           outlined
           @click="importVisible = true"
         />
-        <Button label="Νέο προϊόν" icon="pi pi-plus" @click="openCreateDialog" />
+        <Button label="New product" icon="pi pi-plus" @click="openCreateDialog" />
       </div>
     </div>
 
@@ -198,37 +202,32 @@ onMounted(() => {
         @page="onPage"
         @sort="onSort"
       >
-        <Column field="name" header="Όνομα" sortable />
+        <Column field="name" header="Name" sortable />
         <Column field="sku" header="SKU" sortable />
-        <Column field="quantityInStock" header="Απόθεμα" sortable />
-        <Column field="unitPrice" header="Τιμή" sortable>
-          <template #body="{ data }">{{ data.unitPrice.toFixed(2) }} €</template>
+        <Column field="quantityInStock" header="Stock" sortable />
+        <Column field="unitPrice" header="Price" sortable>
+          <template #body="{ data }">{{ formatPrice(data.unitPrice) }}</template>
         </Column>
-        <Column field="categoryName" header="Κατηγορία" />
-        <Column field="supplierName" header="Προμηθευτής" />
-        <Column field="productFamilyName" header="Product Family" />
-        <Column field="color" header="Χρώμα" />
-        <Column field="size" header="Μέγεθος" />
-        <Column header="Ενέργειες" :bodyStyle="{ whiteSpace: 'nowrap' }">
+        <Column field="categoryName" header="Category" />
+        <Column field="supplierName" header="Supplier" />
+        <Column field="productFamilyName" header="Product family" />
+        <Column field="color" header="Color" />
+        <Column field="size" header="Size" />
+        <Column header="Actions" :bodyStyle="{ whiteSpace: 'nowrap' }">
           <template #body="{ data }">
             <Button
               icon="pi pi-building"
               text
-              aria-label="Απόθεμα ανά κατάστημα"
+              aria-label="Stock per store"
               @click="openStockDialog(data)"
             />
             <template v-if="authStore.isAdmin">
-              <Button
-                icon="pi pi-pencil"
-                text
-                aria-label="Επεξεργασία"
-                @click="openEditDialog(data)"
-              />
+              <Button icon="pi pi-pencil" text aria-label="Edit" @click="openEditDialog(data)" />
               <Button
                 icon="pi pi-trash"
                 text
                 severity="danger"
-                aria-label="Διαγραφή"
+                aria-label="Delete"
                 @click="confirmDelete(data)"
               />
             </template>

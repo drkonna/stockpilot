@@ -22,7 +22,7 @@ const editingStore = ref<Store | null>(null)
 
 const countLabel = computed(() => {
   const n = storesStore.stores.length
-  return n === 1 ? '1 κατάστημα' : `${n} καταστήματα`
+  return n === 1 ? '1 store' : `${n} stores`
 })
 
 function openCreateDialog() {
@@ -37,21 +37,21 @@ function openEditDialog(store: Store) {
 
 function confirmDelete(store: Store) {
   confirm.require({
-    message: `Θέλεις σίγουρα να διαγράψεις το κατάστημα "${store.name}";`,
-    header: 'Επιβεβαίωση διαγραφής',
+    message: `Are you sure you want to delete the store "${store.name}"?`,
+    header: 'Confirm deletion',
     icon: 'pi pi-exclamation-triangle',
-    acceptLabel: 'Διαγραφή',
-    rejectLabel: 'Άκυρο',
+    acceptLabel: 'Delete',
+    rejectLabel: 'Cancel',
     acceptProps: { severity: 'danger' },
     accept: async () => {
       try {
         await storesStore.deleteStore(store.id)
-        toast.add({ severity: 'success', summary: 'Το κατάστημα διαγράφηκε', life: 3000 })
+        toast.add({ severity: 'success', summary: 'Store deleted', life: 3000 })
         await storesStore.fetchStores()
       } catch (error) {
         toast.add({
           severity: 'error',
-          summary: 'Αποτυχία διαγραφής',
+          summary: 'Could not delete',
           detail: getApiErrorMessage(error),
           life: 5000,
         })
@@ -71,22 +71,22 @@ onMounted(() => {
 
 <template>
   <div class="page">
-    <PageHeader title="Καταστήματα" :subtitle="countLabel" />
+    <PageHeader title="Stores" :subtitle="countLabel" />
 
     <div v-if="authStore.isAdmin" class="toolbar">
-      <Button label="Νέο κατάστημα" icon="pi pi-plus" @click="openCreateDialog" />
+      <Button label="New store" icon="pi pi-plus" @click="openCreateDialog" />
     </div>
 
     <div class="card table-card">
       <DataTable :value="storesStore.stores" :loading="storesStore.loading" stripedRows>
-        <Column field="name" header="Όνομα" />
-        <Column field="code" header="Κωδικός" />
-        <Column header="Τύπος">
+        <Column field="name" header="Name" />
+        <Column field="code" header="Code" />
+        <Column header="Type">
           <template #body="{ data }">
-            <Tag v-if="data.isCentral" value="Κεντρικό" severity="success" />
+            <Tag v-if="data.isCentral" value="Central" severity="success" />
           </template>
         </Column>
-        <Column v-if="authStore.isAdmin" header="Ενέργειες">
+        <Column v-if="authStore.isAdmin" header="Actions">
           <template #body="{ data }">
             <Button icon="pi pi-pencil" text @click="openEditDialog(data)" />
             <Button

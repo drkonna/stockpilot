@@ -44,7 +44,7 @@ describe('LowStockView', () => {
 
     expect(api.get).toHaveBeenCalledWith('/stock/low')
     const tags = wrapper.findAllComponents(Tag).map((t) => t.props('value'))
-    expect(tags).toEqual(['Εξαντλήθηκε', 'Χαμηλό'])
+    expect(tags).toEqual(['Out of stock', 'Low'])
   })
 
   it('shows an error toast when loading fails', async () => {
@@ -63,8 +63,8 @@ describe('LowStockView', () => {
     expect(add).toHaveBeenCalledWith(
       expect.objectContaining({
         severity: 'error',
-        summary: 'Αποτυχία φόρτωσης',
-        detail: 'Δεν έχεις δικαίωμα για αυτή την ενέργεια.',
+        summary: 'Could not load',
+        detail: 'You do not have permission for this action.',
       }),
     )
   })
