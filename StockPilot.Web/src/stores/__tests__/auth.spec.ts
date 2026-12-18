@@ -23,7 +23,11 @@ describe('auth store', () => {
 
     expect(auth.token).toBe('abc')
     expect(localStorage.getItem('token')).toBeNull()
-    expect(post).toHaveBeenCalledWith('/auth/login', { email: 'a@b.c', password: 'x' }, { skipAuth: true })
+    expect(post).toHaveBeenCalledWith(
+      '/auth/login',
+      { email: 'a@b.c', password: 'x' },
+      { skipAuth: true },
+    )
   })
 
   it('removes an old token left in localStorage by previous versions', () => {
@@ -42,7 +46,11 @@ describe('auth store', () => {
 
     await auth.logout()
 
-    expect(post).toHaveBeenCalledWith('/auth/logout', null, expect.objectContaining({ skipAuth: true }))
+    expect(post).toHaveBeenCalledWith(
+      '/auth/logout',
+      null,
+      expect.objectContaining({ skipAuth: true }),
+    )
     expect(auth.token).toBeNull()
   })
 
@@ -64,7 +72,11 @@ describe('auth store', () => {
 
     expect(auth.token).toBe('fresh')
     expect(auth.isReady).toBe(true)
-    expect(post).toHaveBeenCalledWith('/auth/refresh', null, expect.objectContaining({ skipAuth: true }))
+    expect(post).toHaveBeenCalledWith(
+      '/auth/refresh',
+      null,
+      expect.objectContaining({ skipAuth: true }),
+    )
   })
 
   it('initialize leaves the user logged out when there is no valid session', async () => {

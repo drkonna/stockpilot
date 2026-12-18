@@ -22,7 +22,9 @@ function useFakeServer(options: { refreshStatus?: number; alwaysUnauthorized?: b
       return reply(config, options.refreshStatus ?? 200, { token: 'new' })
     }
     if (options.alwaysUnauthorized) return reply(config, 401)
-    return config.headers.Authorization === 'Bearer new' ? reply(config, 200, { ok: true }) : reply(config, 401)
+    return config.headers.Authorization === 'Bearer new'
+      ? reply(config, 200, { ok: true })
+      : reply(config, 401)
   }
 }
 

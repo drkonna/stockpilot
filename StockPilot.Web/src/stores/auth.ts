@@ -86,5 +86,16 @@ export const useAuthStore = defineStore('auth', () => {
     await api.post('/auth/register', payload, { skipAuth: true })
   }
 
-  return { token, isReady, login, register, refresh, initialize, logout, clearSession, role, isAdmin }
+  return {
+    token,
+    isReady,
+    login,
+    register,
+    refresh,
+    initialize,
+    logout,
+    clearSession,
+    role,
+    isAdmin,
+  }
 })
