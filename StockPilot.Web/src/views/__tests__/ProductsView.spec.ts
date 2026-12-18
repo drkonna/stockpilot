@@ -84,14 +84,25 @@ describe('ProductsView', () => {
     productResponses = [{ total: 100 }]
   })
 
-  it('shows the import button to an admin', async () => {
+  it('shows the create, import, edit and delete actions to an admin', async () => {
     const wrapper = await mountView('Admin')
+
     expect(wrapper.text()).toContain('Εισαγωγή')
+    expect(wrapper.text()).toContain('Νέο προϊόν')
+    expect(wrapper.find('button[aria-label="Επεξεργασία"]').exists()).toBe(true)
+    expect(wrapper.find('button[aria-label="Διαγραφή"]').exists()).toBe(true)
   })
 
-  it('hides the import button from a non-admin', async () => {
+  // The API rejects these for non-admins anyway; the UI must not offer them either.
+  it('hides the create, import, edit and delete actions from a non-admin', async () => {
     const wrapper = await mountView('User')
+
     expect(wrapper.text()).not.toContain('Εισαγωγή')
+    expect(wrapper.text()).not.toContain('Νέο προϊόν')
+    expect(wrapper.find('button[aria-label="Επεξεργασία"]').exists()).toBe(false)
+    expect(wrapper.find('button[aria-label="Διαγραφή"]').exists()).toBe(false)
+    // Viewing the stock per store stays available to everyone.
+    expect(wrapper.find('button[aria-label="Απόθεμα ανά κατάστημα"]').exists()).toBe(true)
   })
 
   it('goes back to page 1 when a filter is applied from a later page', async () => {
