@@ -42,7 +42,6 @@ onUnmounted(() => {
   <Button
     icon="pi pi-bell"
     text
-    rounded
     severity="secondary"
     aria-label="Ειδοποιήσεις"
     :badge="count > 0 ? String(count) : undefined"

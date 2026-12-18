@@ -188,7 +188,6 @@ async function run(dryRun: boolean) {
   align-items: center;
   padding: 0.75rem;
   border: 1px solid var(--p-content-border-color);
-  border-radius: 0.5rem;
 }
 .stat-value {
   font-size: 1.75rem;

@@ -14,9 +14,10 @@
     "lint:eslint": "eslint . --fix --cache",
     "format": "prettier --write --experimental-cli src/",
     "test": "vitest run",
-"test:watch": "vitest"
+    "test:watch": "vitest"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
     "@primevue/themes": "^4.5.4",
     "axios": "^1.20.0",
     "pinia": "^4.0.3",

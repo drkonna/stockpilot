@@ -153,7 +153,6 @@ async function save(row: StoreStock) {
         <template #body="{ data }">
           <Button
             icon="pi pi-check"
-            rounded
             text
             :disabled="!isDirty(data)"
             :loading="savingStoreId === data.storeId"

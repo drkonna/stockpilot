@@ -1,0 +1,89 @@
+@import '@fontsource-variable/inter';
+
+/* One spacing scale for every page, so gaps stay consistent. */
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  --brand: #129dd5;
+  --page-bg: #f4f7fa;
+  --radius-card: 0;
+  --topbar-height: 3.5rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  /* PrimeVue components inherit the page font. */
+  --p-font-family: 'Inter Variable', system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--p-text-color);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--p-text-color);
+}
+
+a {
+  color: var(--p-primary-color);
+}
+
+/* Main content area of every page. */
+.page {
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* White surface for tables and forms. */
+.card {
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: var(--space-4);
+    gap: var(--space-4);
+  }
+}
+
+/* A card that holds a table: no inner padding. The DataTable scrolls sideways by itself;
+   hidden overflow only keeps the rounded corners clean. */
+.table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* PrimeVue draws the count badge as a circle with a fixed 50% radius (no theme token),
+   so square corners need this override. */
+.p-badge.p-badge-circle,
+.p-badge.p-badge-dot {
+  border-radius: 0;
+}
