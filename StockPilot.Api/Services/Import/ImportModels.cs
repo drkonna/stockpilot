@@ -71,7 +71,7 @@ public static class ImportColumns
 
         var missing = All.Where(c => !map.ContainsKey(c)).ToList();
         if (missing.Count > 0)
-            throw new ImportFileException($"Λείπουν οι στήλες: {string.Join(", ", missing)}.");
+            throw new ImportFileException($"Missing columns: {string.Join(", ", missing)}.");
 
         return map;
     }

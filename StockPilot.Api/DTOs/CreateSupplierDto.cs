@@ -4,7 +4,7 @@ namespace StockPilot.Api.Dtos;
 
 public class CreateSupplierDto
 {
-    [Required(ErrorMessage = "Το όνομα προμηθευτή είναι υποχρεωτικό.")]
+    [Required(ErrorMessage = "The supplier name is required.")]
     [StringLength(100, MinimumLength = 2)]
     public string Name { get; set; } = string.Empty;
 }

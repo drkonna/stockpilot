@@ -61,7 +61,7 @@ public class ResendEmailSenderTests
 
         var json = JsonDocument.Parse(handler.RequestBody!).RootElement;
         Assert.Equal("me@test.local", json.GetProperty("to")[0].GetString());
-        Assert.Equal("[για: user@test.local] Subject", json.GetProperty("subject").GetString());
+        Assert.Equal("[to: user@test.local] Subject", json.GetProperty("subject").GetString());
     }
 
     [Fact]

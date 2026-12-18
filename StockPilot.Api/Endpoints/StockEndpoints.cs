@@ -21,8 +21,8 @@ public static class StockEndpoints
 
             if (product is null) return Results.NotFound();
 
-            // Ξεκινάμε από τα Stores, ώστε και τα καταστήματα χωρίς ProductStock row
-            // να εμφανίζονται (με 0). Το Sum δίνει 0 όταν δεν υπάρχει row.
+            // Start from Stores, so that stores without a ProductStock row
+            // still appear (with 0). Sum gives 0 when there is no row.
             var stores = await db.Stores
                 .OrderByDescending(s => s.IsCentral)
                 .ThenBy(s => s.Name)
@@ -60,11 +60,11 @@ public static class StockEndpoints
                 return Results.ValidationProblem(errors);
 
             if (!await db.Products.AnyAsync(p => p.Id == productId))
-                return Results.NotFound(new { message = "Το προϊόν δεν υπάρχει." });
+                return Results.NotFound(new { message = "The product does not exist." });
 
             var store = await db.Stores.FindAsync(storeId);
             if (store is null)
-                return Results.NotFound(new { message = "Το κατάστημα δεν υπάρχει." });
+                return Results.NotFound(new { message = "The store does not exist." });
 
             var stock = await db.ProductStocks
                 .FirstOrDefaultAsync(ps => ps.ProductId == productId && ps.StoreId == storeId);
@@ -107,7 +107,7 @@ public static class StockEndpoints
             
 
             var items = await query
-                .OrderBy(ps => ps.Quantity - ps.ReorderLevel)   // πρώτα τα πιο κρίσιμα
+                .OrderBy(ps => ps.Quantity - ps.ReorderLevel)   // most critical first
                 .ThenBy(ps => ps.ProductId)
                 .Select(ps => new LowStockDto
                 {

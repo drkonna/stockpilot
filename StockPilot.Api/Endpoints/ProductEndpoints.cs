@@ -123,18 +123,18 @@ private static IOrderedQueryable<Product> ApplySort(IQueryable<Product> query, s
                 return Results.ValidationProblem(errors);
 
             if (dto.CategoryId.HasValue && !await db.Categories.AnyAsync(c => c.Id == dto.CategoryId))
-                return Results.BadRequest(new { message = "Η κατηγορία δεν υπάρχει." });
+                return Results.BadRequest(new { message = "The category does not exist." });
 
             if (!await db.Suppliers.AnyAsync(s => s.Id == dto.SupplierId))
-                return Results.BadRequest(new { message = "Ο προμηθευτής δεν υπάρχει." });
+                return Results.BadRequest(new { message = "The supplier does not exist." });
 
             if (dto.ProductFamilyId.HasValue && !await db.ProductFamilies.AnyAsync(f => f.Id == dto.ProductFamilyId))
-                return Results.BadRequest(new { message = "Η product family δεν υπάρχει." });
+                return Results.BadRequest(new { message = "The product family does not exist." });
 
             var sku = dto.Sku.Trim();
             var skuKey = sku.ToLower();
             if (await db.Products.AnyAsync(p => p.Sku.ToLower() == skuKey))
-                return Results.Conflict(new { message = "Υπάρχει ήδη προϊόν με αυτό το SKU." });
+                return Results.Conflict(new { message = "A product with this SKU already exists." });
 
             var product = new Product
             {
@@ -175,18 +175,18 @@ private static IOrderedQueryable<Product> ApplySort(IQueryable<Product> query, s
                 return Results.ValidationProblem(errors);
 
             if (dto.CategoryId.HasValue && !await db.Categories.AnyAsync(c => c.Id == dto.CategoryId))
-                return Results.BadRequest(new { message = "Η κατηγορία δεν υπάρχει." });
+                return Results.BadRequest(new { message = "The category does not exist." });
 
             if (!await db.Suppliers.AnyAsync(s => s.Id == dto.SupplierId))
-                return Results.BadRequest(new { message = "Ο προμηθευτής δεν υπάρχει." });
+                return Results.BadRequest(new { message = "The supplier does not exist." });
 
             if (dto.ProductFamilyId.HasValue && !await db.ProductFamilies.AnyAsync(f => f.Id == dto.ProductFamilyId))
-                return Results.BadRequest(new { message = "Η product family δεν υπάρχει." });
+                return Results.BadRequest(new { message = "The product family does not exist." });
 
             var sku = dto.Sku.Trim();
             var skuKey = sku.ToLower();
             if (await db.Products.AnyAsync(p => p.Id != id && p.Sku.ToLower() == skuKey))
-                return Results.Conflict(new { message = "Υπάρχει ήδη άλλο προϊόν με αυτό το SKU." });
+                return Results.Conflict(new { message = "Another product with this SKU already exists." });
 
             var product = await db.Products.FindAsync(id);
             if (product is null) return Results.NotFound();
@@ -241,9 +241,9 @@ private static IOrderedQueryable<Product> ApplySort(IQueryable<Product> query, s
             bool dryRun = false) =>
         {
             if (file.Length == 0)
-                return Results.BadRequest(new { message = "Το αρχείο είναι κενό." });
+                return Results.BadRequest(new { message = "The file is empty." });
             if (file.Length > options.Value.MaxFileSizeMb * 1024 * 1024)
-                return Results.BadRequest(new { message = $"Το αρχείο ξεπερνά το επιτρεπτό μέγεθος ({options.Value.MaxFileSizeMb} MB)." });
+                return Results.BadRequest(new { message = $"The file is larger than the allowed size ({options.Value.MaxFileSizeMb} MB)." });
 
             // The user id travels in the token's "sub" claim (see TokenService); the framework may
             // expose it under either name, so both are checked.

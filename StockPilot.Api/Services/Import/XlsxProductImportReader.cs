@@ -18,12 +18,12 @@ public class XlsxProductImportReader : IProductImportReader
 
         // Only the first worksheet is read
         var sheet = workbook.Worksheets.FirstOrDefault()
-                    ?? throw new ImportFileException("Το αρχείο δεν περιέχει φύλλο εργασίας.");
+                    ?? throw new ImportFileException("The file has no worksheet.");
 
         var lastRow = sheet.LastRowUsed()?.RowNumber() ?? 0;
         var lastColumn = sheet.LastColumnUsed()?.ColumnNumber() ?? 0;
         if (lastRow == 0 || lastColumn == 0)
-            throw new ImportFileException("Το αρχείο είναι κενό.");
+            throw new ImportFileException("The file is empty.");
 
         // Header = row 1. Excel columns are 1-based, our map indexes are 0-based.
         var header = Enumerable.Range(1, lastColumn)
@@ -53,7 +53,7 @@ public class XlsxProductImportReader : IProductImportReader
         catch (Exception)
         {
             // e.g. a renamed .csv, a corrupt file, an old .xls
-            throw new ImportFileException("Το αρχείο δεν είναι έγκυρο αρχείο Excel (.xlsx).");
+            throw new ImportFileException("The file is not a valid Excel file (.xlsx).");
         }
     }
 

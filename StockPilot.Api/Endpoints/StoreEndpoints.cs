@@ -49,7 +49,7 @@ public static class StoreEndpoints
             var code = dto.Code.Trim().ToUpperInvariant();
 
             if (await db.Stores.AnyAsync(s => s.Code == code))
-                return Results.Conflict(new { message = $"Υπάρχει ήδη κατάστημα με κωδικό '{code}'." });
+                return Results.Conflict(new { message = $"A store with the code '{code}' already exists." });
 
             var store = new Store { Name = name, Code = code, IsCentral = false };
             db.Stores.Add(store);
@@ -76,7 +76,7 @@ public static class StoreEndpoints
             var code = dto.Code.Trim().ToUpperInvariant();
 
             if (await db.Stores.AnyAsync(s => s.Code == code && s.Id != id))
-                return Results.Conflict(new { message = $"Υπάρχει ήδη κατάστημα με κωδικό '{code}'." });
+                return Results.Conflict(new { message = $"A store with the code '{code}' already exists." });
 
             store.Name = name;
             store.Code = code;
@@ -97,12 +97,12 @@ public static class StoreEndpoints
             if (store is null) return Results.NotFound();
 
             if (store.IsCentral)
-                return Results.Conflict(new { message = "Το κεντρικό κατάστημα δεν μπορεί να διαγραφεί." });
+                return Results.Conflict(new { message = "The central store cannot be deleted." });
 
             var inUse = await db.Users.AnyAsync(u => u.StoreId == id)
                      || await db.ProductStocks.AnyAsync(ps => ps.StoreId == id);
             if (inUse)
-                return Results.Conflict(new { message = "Το κατάστημα έχει χρήστες ή απόθεμα και δεν μπορεί να διαγραφεί." });
+                return Results.Conflict(new { message = "The store has users or stock and cannot be deleted." });
 
             db.Stores.Remove(store);
             await db.SaveChangesAsync();

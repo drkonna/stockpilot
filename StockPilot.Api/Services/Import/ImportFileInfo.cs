@@ -18,14 +18,14 @@ public record ImportFileInfo(string StoreCode, DateOnly Date)
         var match = Pattern.Match(name);
         if (!match.Success)
         {
-            error = "Το όνομα αρχείου πρέπει να έχει τη μορφή {Κωδικός_Καταστήματος}_ΗΗΜΜΕΕ, π.χ. MAIN_141026.";
+            error = "The file name must have the form {StoreCode}_DDMMYY, e.g. MAIN_141026.";
             return false;
         }
 
         if (!DateOnly.TryParseExact(match.Groups["date"].Value, "ddMMyy",
                 CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
         {
-            error = "Η ημερομηνία στο όνομα του αρχείου δεν είναι έγκυρη (ΗΗΜΜΕΕ).";
+            error = "The date in the file name is not valid (DDMMYY).";
             return false;
         }
 

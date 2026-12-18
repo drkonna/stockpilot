@@ -17,13 +17,13 @@ public class GlobalExceptionHandler : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
-        _logger.LogError(exception, "Μη χειρισμένη εξαίρεση: {Message}", exception.Message);
+        _logger.LogError(exception, "Unhandled exception: {Message}", exception.Message);
 
         var problemDetails = new ProblemDetails
         {
             Status = StatusCodes.Status500InternalServerError,
-            Title = "Παρουσιάστηκε ένα απρόσμενο σφάλμα στον server.",
-            Detail = "Δοκιμάστε ξανά αργότερα. Αν το πρόβλημα επιμένει, επικοινωνήστε με την υποστήριξη."
+            Title = "An unexpected server error occurred.",
+            Detail = "Please try again later. If the problem persists, contact support."
         };
 
         httpContext.Response.StatusCode = problemDetails.Status.Value;

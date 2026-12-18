@@ -63,8 +63,8 @@ public class CreateProductDtoValidationTests
     // instead of copy-pasting a near-identical [Fact] for every case. xUnit
     // reports each InlineData value as its own separate passed/failed test.
     [Theory]
-    [InlineData(0)]     // κάτω από το ελάχιστο (0.01)
-    [InlineData(-5)]    // αρνητική τιμή
+    [InlineData(0)]     // below the minimum (0.01)
+    [InlineData(-5)]    // negative price
     public void InvalidUnitPrice_FailsValidation(decimal unitPrice)
     {
         var dto = ValidDto();

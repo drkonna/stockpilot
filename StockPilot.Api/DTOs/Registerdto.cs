@@ -4,11 +4,11 @@ namespace StockPilot.Api.Dtos;
  
 public class RegisterDto
 {
-    [Required(ErrorMessage = "Το email είναι υποχρεωτικό.")]
-    [EmailAddress(ErrorMessage = "Μη έγκυρη διεύθυνση email.")]
+    [Required(ErrorMessage = "The email is required.")]
+    [EmailAddress(ErrorMessage = "Invalid email address.")]
     public string Email { get; set; } = string.Empty;
  
-    [Required(ErrorMessage = "Ο κωδικός είναι υποχρεωτικός.")]
-    [StringLength(100, MinimumLength = 8, ErrorMessage = "Ο κωδικός πρέπει να έχει τουλάχιστον 8 χαρακτήρες.")]
+    [Required(ErrorMessage = "The password is required.")]
+    [StringLength(100, MinimumLength = 8, ErrorMessage = "The password must have at least 8 characters.")]
     public string Password { get; set; } = string.Empty;
 }

@@ -28,8 +28,8 @@ public static class AuthEndpoints
             var emailTaken = await db.Users.AnyAsync(u => u.Email == dto.Email);
             if (emailTaken)
             {
-                logger.LogWarning("Προσπάθεια εγγραφής με ήδη υπαρκτό email: {Email}", dto.Email);
-                return Results.Conflict(new { message = "Υπάρχει ήδη χρήστης με αυτό το email." });
+                logger.LogWarning("Sign-up attempt with an existing email: {Email}", dto.Email);
+                return Results.Conflict(new { message = "A user with this email already exists." });
             }
             var centralStore = await db.Stores.FirstAsync(s => s.IsCentral);
             var user = new User
@@ -43,7 +43,7 @@ public static class AuthEndpoints
             db.Users.Add(user);
             await db.SaveChangesAsync();
 
-            logger.LogInformation("Νέος χρήστης εγγράφηκε: {Email} (Id: {UserId})", user.Email, user.Id);
+            logger.LogInformation("New user signed up: {Email} (Id: {UserId})", user.Email, user.Id);
 
             return Results.Created($"/users/{user.Id}", new { user.Id, user.Email, user.Role, user.CreatedAt });
         })
@@ -64,12 +64,12 @@ public static class AuthEndpoints
             var user = await db.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
             if (user is null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
             {
-                logger.LogWarning("Αποτυχημένη προσπάθεια login για {Email}", dto.Email);
+                logger.LogWarning("Failed login attempt for {Email}", dto.Email);
                 return Results.Unauthorized();
 
             }
 
-            logger.LogInformation("Επιτυχές login για {Email}", user.Email);
+            logger.LogInformation("Successful login for {Email}", user.Email);
 
             // Short-lived access token in the body, long-lived refresh token only in the HttpOnly cookie.
             var refresh = await refreshTokens.IssueAsync(user);

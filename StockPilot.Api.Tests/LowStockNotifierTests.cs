@@ -92,7 +92,7 @@ public class LowStockNotifierTests
         var admin = EmailTo("admin@test.local");
         Assert.Contains("Coffee", admin.Html);
         Assert.Contains("Tea", admin.Html);
-        Assert.Contains("2 νέες", admin.Subject);
+        Assert.Contains("2 new", admin.Subject);
 
         var athens = EmailTo("athens@test.local");
         Assert.Contains("Coffee", athens.Html);

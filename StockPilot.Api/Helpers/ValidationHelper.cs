@@ -15,7 +15,7 @@ public static class ValidationHelper
             .GroupBy(x => x.memberName)
             .ToDictionary(
                 g => g.Key,
-                g => g.Select(x => x.ErrorMessage ?? "Μη έγκυρη τιμή.").ToArray());
+                g => g.Select(x => x.ErrorMessage ?? "Invalid value.").ToArray());
 
         return isValid;
     }

@@ -20,12 +20,12 @@ public class ProductImportService(AppDbContext db, IEnumerable<IProductImportRea
 
         var codeKey = info.StoreCode.ToLower();
         var store = await db.Stores.FirstOrDefaultAsync(s => s.Code.ToLower() == codeKey, ct)
-                    ?? throw new ImportFileException($"Δεν υπάρχει κατάστημα με κωδικό '{info.StoreCode}'.");
+                    ?? throw new ImportFileException($"There is no store with the code '{info.StoreCode}'.");
 
         var extension = Path.GetExtension(fileName);
         var reader = readers.FirstOrDefault(r => r.SupportedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
                      ?? throw new ImportFileException(
-                         $"Μη υποστηριζόμενος τύπος αρχείου. Επιτρέπονται: {string.Join(", ", readers.SelectMany(r => r.SupportedExtensions))}.");
+                         $"Unsupported file type. Allowed: {string.Join(", ", readers.SelectMany(r => r.SupportedExtensions))}.");
 
         // A file older than the last import of this store is rejected; the same day is allowed
         // (quantities are replaced, so re-sending a corrected file is harmless).
@@ -34,14 +34,14 @@ public class ProductImportService(AppDbContext db, IEnumerable<IProductImportRea
             .MaxAsync(b => (DateOnly?)b.FileDate, ct);
         if (lastDate is not null && info.Date < lastDate.Value)
             throw new ImportFileException(
-                $"Το αρχείο ({info.Date:dd/MM/yyyy}) είναι παλαιότερο από την τελευταία εισαγωγή " +
-                $"για το κατάστημα {store.Code} ({lastDate.Value:dd/MM/yyyy}).");
+                $"The file ({info.Date:dd/MM/yyyy}) is older than the last import " +
+                $"for the store {store.Code} ({lastDate.Value:dd/MM/yyyy}).");
 
         var rows = await reader.ReadAsync(stream, ct);
         if (rows.Count == 0)
-            throw new ImportFileException("Το αρχείο δεν περιέχει γραμμές δεδομένων.");
+            throw new ImportFileException("The file has no data rows.");
         if (rows.Count > _options.MaxRows)
-            throw new ImportFileException($"Το αρχείο έχει πάνω από {_options.MaxRows} γραμμές.");
+            throw new ImportFileException($"The file has more than {_options.MaxRows} rows.");
 
         // ---- 2. Load everything we need with a few queries (never one query per row) ----
         // Candidates are fetched by lower(Sku); the exact, case-insensitive match is done in memory.
@@ -71,21 +71,21 @@ public class ProductImportService(AppDbContext db, IEnumerable<IProductImportRea
             var problems = new List<string>();
 
             if (row.Sku is null)
-                problems.Add("Το SKU (Sku) είναι υποχρεωτικό.");
+                problems.Add("The SKU (Sku) is required.");
             else if (row.Sku.Length > 50)
-                problems.Add("Το SKU (Sku) δεν μπορεί να ξεπερνά τους 50 χαρακτήρες.");
+                problems.Add("The SKU (Sku) cannot be longer than 50 characters.");
             else if (processed.TryGetValue(row.Sku, out var firstRow))
-                problems.Add($"Το SKU εμφανίζεται ξανά στο αρχείο (πρώτη φορά στη γραμμή {firstRow}).");
+                problems.Add($"The SKU appears again in the file (first on row {firstRow}).");
 
             var quantity = 0;
             if (row.Quantity is null
                 || !int.TryParse(row.Quantity, NumberStyles.None, CultureInfo.InvariantCulture, out quantity))
-                problems.Add("Η ποσότητα (Quantity) πρέπει να είναι ακέραιος αριθμός μεγαλύτερος ή ίσος με 0.");
+                problems.Add("The quantity (Quantity) must be a whole number of 0 or more.");
 
             decimal? price = null;
             if (row.UnitPrice is not null && TryParsePrice(row.UnitPrice, out var parsedPrice))
                 price = parsedPrice;
-            const string priceInvalid = "Η τιμή (UnitPrice) πρέπει να είναι αριθμός μεγαλύτερος ή ίσος με 0,01.";
+            const string priceInvalid = "The price (UnitPrice) must be a number of 0.01 or more.";
 
             Product? existing = null;
             if (row.Sku is not null) productsBySku.TryGetValue(row.Sku, out existing);
@@ -94,29 +94,29 @@ public class ProductImportService(AppDbContext db, IEnumerable<IProductImportRea
             {
                 // New product: all mandatory fields must be valid.
                 if (row.Name is null)
-                    problems.Add("Το όνομα (Name) είναι υποχρεωτικό για νέο προϊόν.");
+                    problems.Add("The name (Name) is required for a new product.");
                 else if (row.Name.Length is < 2 or > 200)
-                    problems.Add("Το όνομα (Name) πρέπει να έχει 2 έως 200 χαρακτήρες.");
+                    problems.Add("The name (Name) must have 2 to 200 characters.");
 
                 if (row.UnitPrice is null)
-                    problems.Add("Η τιμή (UnitPrice) είναι υποχρεωτική για νέο προϊόν.");
+                    problems.Add("The price (UnitPrice) is required for a new product.");
                 else if (price is null)
                     problems.Add(priceInvalid);
 
                 if (row.Supplier is null)
-                    problems.Add("Ο προμηθευτής (Supplier) είναι υποχρεωτικός για νέο προϊόν.");
+                    problems.Add("The supplier (Supplier) is required for a new product.");
 
                 problems.AddRange(new[]
                 {
-                    RelatedNameProblem(row.Supplier, "Ο προμηθευτής", "Supplier"),
-                    RelatedNameProblem(row.Category, "Η κατηγορία", "Category"),
-                    RelatedNameProblem(row.ProductFamily, "Η οικογένεια προϊόντος", "ProductFamily"),
+                    RelatedNameProblem(row.Supplier, "The supplier", "Supplier"),
+                    RelatedNameProblem(row.Category, "The category", "Category"),
+                    RelatedNameProblem(row.ProductFamily, "The product family", "ProductFamily"),
                 }.OfType<string>());
 
                 if (row.Color is { Length: > 50 })
-                    problems.Add("Το χρώμα (Color) δεν μπορεί να ξεπερνά τους 50 χαρακτήρες.");
+                    problems.Add("The color (Color) cannot be longer than 50 characters.");
                 if (row.Size is { Length: > 50 })
-                    problems.Add("Το μέγεθος (Size) δεν μπορεί να ξεπερνά τους 50 χαρακτήρες.");
+                    problems.Add("The size (Size) cannot be longer than 50 characters.");
             }
             else if (store.IsCentral && row.UnitPrice is not null && price is null)
             {
@@ -217,7 +217,7 @@ public class ProductImportService(AppDbContext db, IEnumerable<IProductImportRea
     }
 
     private static string? RelatedNameProblem(string? value, string label, string column) =>
-        value is { Length: < 2 or > 100 } ? $"{label} ({column}) πρέπει να έχει 2 έως 100 χαρακτήρες." : null;
+        value is { Length: < 2 or > 100 } ? $"{label} ({column}) must have 2 to 100 characters." : null;
 
     // Accepts 12.50, 12,50, 1.234,50 and 1,234.50. When there is a single separator it is the decimal one.
     // Anything below 0.01 is rejected (same rule as the create-product form).

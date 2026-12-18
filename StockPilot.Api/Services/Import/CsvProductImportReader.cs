@@ -19,7 +19,7 @@ public class CsvProductImportReader : IProductImportReader
 
         var text = Decode(ms.ToArray());
         if (string.IsNullOrWhiteSpace(text))
-            throw new ImportFileException("Το αρχείο είναι κενό.");
+            throw new ImportFileException("The file is empty.");
 
         var config = new CsvConfiguration(CultureInfo.InvariantCulture)
         {
@@ -32,7 +32,7 @@ public class CsvProductImportReader : IProductImportReader
         using var csv = new CsvReader(new StringReader(text), config);
 
         if (!await csv.ReadAsync())
-            throw new ImportFileException("Το αρχείο είναι κενό.");
+            throw new ImportFileException("The file is empty.");
 
         var map = ImportColumns.MapHeader(csv.Parser.Record!);
 

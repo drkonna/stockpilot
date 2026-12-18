@@ -4,11 +4,11 @@ namespace StockPilot.Api.Dtos;
 
 public class UpdateStoreDto
 {
-    [Required(ErrorMessage = "Το όνομα καταστήματος είναι υποχρεωτικό.")]
+    [Required(ErrorMessage = "The store name is required.")]
     [StringLength(100, MinimumLength = 2)]
     public string Name { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Ο κωδικός καταστήματος είναι υποχρεωτικός.")]
+    [Required(ErrorMessage = "The store code is required.")]
     [StringLength(20, MinimumLength = 2)]
     public string Code { get; set; } = string.Empty;
 }

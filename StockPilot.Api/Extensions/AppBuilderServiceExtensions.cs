@@ -33,7 +33,7 @@ public static class AppBuilderServiceExtensions
                     break;
                 default:
                     throw new InvalidOperationException(
-                        $"Άγνωστος database provider '{provider}'. Υποστηρίζεται: PostgreSql.");
+                        $"Unknown database provider '{provider}'. Supported: PostgreSql.");
             }
         });
         return services;

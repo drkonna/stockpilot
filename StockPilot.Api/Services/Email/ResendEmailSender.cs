@@ -19,7 +19,7 @@ public class ResendEmailSender(HttpClient http, IOptions<EmailOptions> options) 
         if (!string.IsNullOrWhiteSpace(o.RedirectAllTo))
         {
             // Keep the real recipient visible, so a redirected email still shows who it was meant for.
-            subject = $"[για: {message.To}] {message.Subject}";
+            subject = $"[to: {message.To}] {message.Subject}";
             to = o.RedirectAllTo;
         }
 

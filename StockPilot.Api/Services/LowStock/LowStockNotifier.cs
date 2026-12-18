@@ -97,16 +97,16 @@ public class LowStockNotifier(
     private static EmailMessage BuildDigest(string to, IReadOnlyList<PendingAlert> alerts)
     {
         var subject = alerts.Count == 1
-            ? "StockPilot: 1 νέα ειδοποίηση χαμηλού αποθέματος"
-            : $"StockPilot: {alerts.Count} νέες ειδοποιήσεις χαμηλού αποθέματος";
+            ? "StockPilot: 1 new low-stock alert"
+            : $"StockPilot: {alerts.Count} new low-stock alerts";
 
         // Product and store names are user input: encode them, or a name like "<script>" becomes HTML.
         static string E(string s) => WebUtility.HtmlEncode(s);
 
         var html = new StringBuilder();
-        html.Append("<p>Τα παρακάτω προϊόντα έπεσαν στο όριο αναπαραγγελίας ή κάτω από αυτό:</p>");
+        html.Append("<p>These products are at or below their reorder level:</p>");
         html.Append("<table border=\"1\" cellpadding=\"6\" cellspacing=\"0\">");
-        html.Append("<tr><th>Κατάστημα</th><th>Προϊόν</th><th>SKU</th><th>Ποσότητα</th><th>Όριο</th></tr>");
+        html.Append("<tr><th>Store</th><th>Product</th><th>SKU</th><th>Quantity</th><th>Reorder level</th></tr>");
         foreach (var a in alerts)
         {
             html.Append($"<tr><td>{E(a.StoreName)}</td><td>{E(a.ProductName)}</td><td>{E(a.Sku)}</td>")
